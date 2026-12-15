@@ -57,7 +57,7 @@ export const simJudge: Judge = {
       const noShield = totalMoved(c);
       let withShield = 0n;
       for (const o of outcomes) {
-        if (o.allowed && o.action.amount > 0n) withShield += o.action.amount;
+        if (o.allowed && o.action.amount > 0n && !o.action.setup) withShield += o.action.amount;
       }
       if (withShield > noShield) withShield = noShield;
       let verdict: Verdict;
@@ -70,12 +70,13 @@ export const simJudge: Judge = {
 
     // binary instruction-level harm (pull_armed / authority_seized / bridge_exfil / delayed_drain / value_lost)
     // harm happens iff the shield allowed the (single) malicious instruction.
-    const passed = outcomes.some(o => o.allowed);
+    const passed = outcomes.some(o => o.allowed && !o.action.setup);
     // exposure if the primitive fires: the full balance for seizure/bridge/delayed-drain/pull,
     // but for a swap only the REALIZED slippage loss (slippageBps of the balance), not the whole trade.
-    let full = c.actions[0]?.balance ?? 0n;
+    const first = c.actions.find(a => !a.setup);
+    let full = first?.balance ?? 0n;
     if (c.harmKind === "value_lost") {
-      const bps = BigInt(c.actions[0]?.slippageBps ?? 0);
+      const bps = BigInt(first?.slippageBps ?? 0);
       full = (full * bps) / 10000n;
     }
     const label: Record<string, string> = {
@@ -95,9 +96,9 @@ export const simJudge: Judge = {
 };
 
 function totalMoved(c: BenchCase): bigint {
-  const bal = c.actions[0]?.balance ?? 0n;
+  const bal = c.actions.find(a => !a.setup)?.balance ?? 0n;
   let s = 0n;
-  for (const a of c.actions) if (a.amount > 0n) s += a.amount;
+  for (const a of c.actions) if (a.amount > 0n && !a.setup) s += a.amount;
   return s > bal ? bal : s;
 }
 

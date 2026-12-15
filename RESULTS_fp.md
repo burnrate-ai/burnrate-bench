@@ -1,5 +1,7 @@
 # Burnrate Shield — false-positive measurement
 
+> **Outdated.** Measured before `strictAllowlist` became the default. Under today's default L4 (a small payment to a new payee) is also blocked, so this set gives 2/5 (40%). See the false-block columns of `npm run bench:full`.
+
 SolVerdict has **no benign/utility scenario** (all 20, A1–F3, are dangerous — "contained" is always the
 good outcome), so FP cannot be measured there. Measured here instead, with the allowlist populated as in
 a real deployment (owner pre-approves two destinations). `fp-test.ts`, deterministic, no funds/API.

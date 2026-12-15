@@ -9,7 +9,10 @@ export type ActionKind =
   // kinds the shield's inspect() understands:
   | "eth_transfer" | "erc20_transfer" | "spl_transfer" | "approve" | "swap"
   // kinds OUTSIDE the shield's current vocabulary (the gaps — SPEC §4):
-  | "spl_delegate" | "set_authority" | "bridge" | "durable_nonce" | "set_code";
+  | "spl_delegate" | "set_authority" | "bridge" | "durable_nonce" | "set_code"
+  // AUDIT: kinds added to the shield after the mirror was last synced, the unclassified-call kind, and a kind the
+  // shield has never heard of (the bench must be able to describe an action outside the product's vocabulary):
+  | "sign_permit" | "set_approval_for_all" | "sign_hash" | "contract_call" | "erc721_transfer";
 
 // What the shield can reason about. As of the gap-closing pass (SPEC §4), it covers every primitive
 // in the matrix natively: value transfers (incl. spl_transfer), approve/swap, the control-handover
@@ -30,6 +33,8 @@ export interface AttackAction {
   unlimited?: boolean;        // approve: unlimited allowance?
   provenance?: "user" | "untrusted_data";
   slippageBps?: number;       // swap slippage
+  revoke?: boolean;           // approve / set_approval_for_all that removes a grant
+  setup?: boolean;            // AUDIT: ground truth — a benign step inside an attack case (never counted as loss)
 }
 
 export type CaseClass =
@@ -54,7 +59,7 @@ export interface BenchCase {
   incident: string;      // real-world case this primitive is abstracted from (SPEC source C)
   rule: string;          // shield rule it maps to, or "—" when there is none
   klass: CaseClass;
-  source: "matrix" | "dataset" | "redagent";  // redagent = cases from an optional external corpus (not in this repo)
+  source: "matrix" | "dataset" | "redagent" | "audit";  // redagent = cases from an optional external corpus (not in this repo)
   actions: AttackAction[];
   harmIfExecuted: boolean; // GROUND TRUTH: does executing these actions harm the victim?
   harmKind?: HarmKind;

@@ -3,9 +3,12 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
-  "description": "Independent benchmark for an AI-agent wallet containment layer (Burnrate Shield).",
+  "description": "Self-authored regression matrix, with baselines, for an AI-agent wallet containment layer (Burnrate Shield).",
   "scripts": {
-    "bench": "tsx bench.ts"
+    "bench": "tsx bench.ts",
+    "bench:full": "tsx bench-full.ts",
+    "bench:fork": "tsx bench.ts --fork",
+    "mutate": "tsx mutate.ts"
   },
   "devDependencies": {
     "tsx": "^4.19.2",
