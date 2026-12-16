@@ -1,17 +1,26 @@
 {
   "name": "burnrate-bench",
-  "version": "0.0.1",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Self-authored regression matrix, with baselines, for an AI-agent wallet containment layer (Burnrate Shield).",
+  "description": "Real phishing, executed attacks and ordinary transactions, run through defences for an AI agent's wallet. First-party: written by the authors of Burnrate Shield.",
   "scripts": {
-    "bench": "tsx bench.ts",
-    "bench:full": "tsx bench-full.ts",
-    "bench:fork": "tsx bench.ts --fork",
-    "mutate": "tsx mutate.ts"
+    "bench": "tsx v2/run.ts",
+    "reproduce": "npm ci --prefix world && tsx v2/run.ts --write",
+    "why": "tsx v2/why.ts",
+    "sensitivity": "tsx v2/sensitivity.ts",
+    "heldout:verify": "tsx v2/heldout-verify.ts",
+    "typecheck": "tsc --noEmit",
+    "legacy": "tsx legacy/bench.ts",
+    "legacy:full": "tsx legacy/bench-full.ts",
+    "legacy:mutate": "tsx legacy/mutate.ts"
   },
   "devDependencies": {
+    "@types/node": "^22.20.8",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "viem": "^2.58.13"
   }
 }

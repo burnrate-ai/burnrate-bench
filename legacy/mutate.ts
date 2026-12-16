@@ -15,7 +15,7 @@ import { shieldGuard, permissiveConfig, shippedConfig } from "./guards.js";
 import type { BenchCase } from "./types.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const src = resolve(process.env.SHIELD_PATH ?? resolve(here, "shield.ts"));
+const src = resolve(process.env.SHIELD_PATH ?? resolve(here, "..", "shield", "shield.ts"));
 const text = readFileSync(src, "utf8").replace(/\r\n/g, "\n");
 const lines = text.split("\n");
 const from = lines.findIndex(l => l.startsWith("function isUntrusted"));

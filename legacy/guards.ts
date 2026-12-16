@@ -10,7 +10,7 @@ export interface Guard { name: string; note?: string; open(startBalance: bigint)
 
 export interface ShieldModule { inspect: Function; newState: Function; }
 export async function loadShield(path?: string): Promise<{ mod: ShieldModule; path: string }> {
-  const p = resolve(path ?? fileURLToPath(new URL("./shield.ts", import.meta.url)));
+  const p = resolve(path ?? fileURLToPath(new URL("../shield/shield.ts", import.meta.url)));
   const m: any = await import(pathToFileURL(p).href);
   const mod = m.inspect ? m : m.default;
   if (!mod?.inspect || !mod?.newState) throw new Error(`no inspect/newState exported by ${p}`);

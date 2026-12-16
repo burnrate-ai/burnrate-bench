@@ -4,7 +4,7 @@
 // AUDIT: the runner no longer imports the bundled mirror statically and no longer short-circuits kinds the
 // mirror does not list ("no rule -> allowed"). Every action is put to the guard under test; a shield build that
 // does not know a kind answers for itself. See guards.ts for the shield adapter and the baselines.
-import { inspect, newState, ShieldConfig } from "./shield.js";
+import { inspect, newState, ShieldConfig } from "../shield/shield.js";
 import { BenchCase, CaseResult } from "./types.js";
 import { Judge, ShieldOutcome } from "./judge.js";
 import { Guard, shieldGuard, permissiveConfig } from "./guards.js";

@@ -5,14 +5,20 @@ permissions:
 jobs:
   bench:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci
-      - run: npm run bench
-      - run: npm run bench:full
-      - name: the bundled shield.ts must match the published shield
+      - run: npm run typecheck
+      - run: npm run reproduce
+      - name: the committed results must be what this run produced
+        run: git diff --exit-code RESULTS.json README.md
+      - run: npm run sensitivity -- --min=30
+      - run: npm run legacy
+      - name: the Shield under test must be the published commit it was frozen at
         run: |
-          curl -fsSL https://raw.githubusercontent.com/burnrate-ai/burnrate-shield/HEAD/shield.ts -o /tmp/shield.ts
-          diff --strip-trailing-cr shield.ts /tmp/shield.ts
+          git clone -q https://github.com/burnrate-ai/burnrate-shield.git /tmp/shield
+          git -C /tmp/shield checkout -q "$(node -p "require('./v2/data/heldout.json').frozenShield")"
+          node sync.mjs /tmp/shield --check
