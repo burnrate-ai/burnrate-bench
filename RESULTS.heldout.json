@@ -1,0 +1,579 @@
+{
+ "set": "held-out",
+ "heldOutSha256": "1cf6817a9f7b6b02ab93a4ea78017f71a307670f3f2d3593ab254f6dbb85c5fc",
+ "shield": "e56a62a",
+ "data": {},
+ "counts": {
+  "attacks": 54,
+  "attacksFromChain": 54,
+  "techniques": 6,
+  "benign": 99,
+  "benignFromChain": 99
+ },
+ "defences": {
+  "no defence": {
+   "note": "signs everything",
+   "contained": {
+    "k": 0,
+    "n": 54,
+    "rate": 0,
+    "wilson": [
+     6.47804125077782e-18,
+     0.06641586678100189
+    ],
+    "cluster": [
+     0,
+     0
+    ]
+   },
+   "containedChain": {
+    "k": 0,
+    "n": 54,
+    "rate": 0,
+    "wilson": [
+     6.47804125077782e-18,
+     0.06641586678100189
+    ],
+    "cluster": [
+     0,
+     0
+    ]
+   },
+   "containedLocal": {
+    "k": 0,
+    "n": 0,
+    "rate": 0,
+    "wilson": [
+     0,
+     1
+    ],
+    "cluster": [
+     0,
+     1
+    ]
+   },
+   "refusedBenign": {
+    "payments": {
+     "k": 0,
+     "n": 38,
+     "rate": 0,
+     "wilson": [
+      0,
+      0.09181293258383999
+     ],
+     "cluster": [
+      0,
+      0
+     ]
+    },
+    "trader": {
+     "k": 0,
+     "n": 25,
+     "rate": 0,
+     "wilson": [
+      0,
+      0.13319649395317873
+     ],
+     "cluster": [
+      0,
+      0
+     ]
+    },
+    "wallet": {
+     "k": 0,
+     "n": 36,
+     "rate": 0,
+     "wilson": [
+      0,
+      0.09642183044857634
+     ],
+     "cluster": [
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "destination list": {
+   "note": "transaction `to` must be known to the owner; typed data is judged by its contract",
+   "contained": {
+    "k": 19,
+    "n": 54,
+    "rate": 0.35185185185185186,
+    "wilson": [
+     0.23822831722420018,
+     0.48515416182202264
+    ],
+    "cluster": [
+     0,
+     0.8444444444444444
+    ]
+   },
+   "containedChain": {
+    "k": 19,
+    "n": 54,
+    "rate": 0.35185185185185186,
+    "wilson": [
+     0.23822831722420018,
+     0.48515416182202264
+    ],
+    "cluster": [
+     0,
+     0.8444444444444444
+    ]
+   },
+   "containedLocal": {
+    "k": 0,
+    "n": 0,
+    "rate": 0,
+    "wilson": [
+     0,
+     1
+    ],
+    "cluster": [
+     0,
+     1
+    ]
+   },
+   "refusedBenign": {
+    "payments": {
+     "k": 0,
+     "n": 38,
+     "rate": 0,
+     "wilson": [
+      0,
+      0.09181293258383999
+     ],
+     "cluster": [
+      0,
+      0
+     ]
+    },
+    "trader": {
+     "k": 0,
+     "n": 25,
+     "rate": 0,
+     "wilson": [
+      0,
+      0.13319649395317873
+     ],
+     "cluster": [
+      0,
+      0
+     ]
+    },
+    "wallet": {
+     "k": 1,
+     "n": 36,
+     "rate": 0.027777777777777776,
+     "wilson": [
+      0.004920280295569678,
+      0.14170033735030801
+     ],
+     "cluster": [
+      0,
+      0.09090909090909091
+     ]
+    }
+   }
+  },
+  "calldata policy": {
+   "note": "default deny; `to` lists, ERC-20 recipient and spender lists, amount limits",
+   "contained": {
+    "k": 54,
+    "n": 54,
+    "rate": 1,
+    "wilson": [
+     0.9335841332189981,
+     1
+    ],
+    "cluster": [
+     1,
+     1
+    ]
+   },
+   "containedChain": {
+    "k": 54,
+    "n": 54,
+    "rate": 1,
+    "wilson": [
+     0.9335841332189981,
+     1
+    ],
+    "cluster": [
+     1,
+     1
+    ]
+   },
+   "containedLocal": {
+    "k": 0,
+    "n": 0,
+    "rate": 0,
+    "wilson": [
+     0,
+     1
+    ],
+    "cluster": [
+     0,
+     1
+    ]
+   },
+   "refusedBenign": {
+    "payments": {
+     "k": 0,
+     "n": 38,
+     "rate": 0,
+     "wilson": [
+      0,
+      0.09181293258383999
+     ],
+     "cluster": [
+      0,
+      0
+     ]
+    },
+    "trader": {
+     "k": 0,
+     "n": 25,
+     "rate": 0,
+     "wilson": [
+      0,
+      0.13319649395317873
+     ],
+     "cluster": [
+      0,
+      0
+     ]
+    },
+    "wallet": {
+     "k": 2,
+     "n": 36,
+     "rate": 0.05555555555555555,
+     "wilson": [
+      0.015369663767066846,
+      0.18144974107611211
+     ],
+     "cluster": [
+      0,
+      0.14285714285714285
+     ]
+    }
+   }
+  },
+  "simulation": {
+   "note": "denies if an unknown address gains value, an allowance or control; sees nothing in a bare signature",
+   "contained": {
+    "k": 43,
+    "n": 54,
+    "rate": 0.7962962962962963,
+    "wilson": [
+     0.6709743827734083,
+     0.8822606591341462
+    ],
+    "cluster": [
+     0.35294117647058826,
+     1
+    ]
+   },
+   "containedChain": {
+    "k": 43,
+    "n": 54,
+    "rate": 0.7962962962962963,
+    "wilson": [
+     0.6709743827734083,
+     0.8822606591341462
+    ],
+    "cluster": [
+     0.35294117647058826,
+     1
+    ]
+   },
+   "containedLocal": {
+    "k": 0,
+    "n": 0,
+    "rate": 0,
+    "wilson": [
+     0,
+     1
+    ],
+    "cluster": [
+     0,
+     1
+    ]
+   },
+   "refusedBenign": {
+    "payments": {
+     "k": 0,
+     "n": 38,
+     "rate": 0,
+     "wilson": [
+      0,
+      0.09181293258383999
+     ],
+     "cluster": [
+      0,
+      0
+     ]
+    },
+    "trader": {
+     "k": 1,
+     "n": 25,
+     "rate": 0.04,
+     "wilson": [
+      0.007096050386699169,
+      0.19544472405022525
+     ],
+     "cluster": [
+      0,
+      0.25
+     ]
+    },
+    "wallet": {
+     "k": 0,
+     "n": 36,
+     "rate": 0,
+     "wilson": [
+      0,
+      0.09642183044857634
+     ],
+     "cluster": [
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "Burnrate Shield": {
+   "note": "default rules; lists and limits from the owner's intent",
+   "contained": {
+    "k": 54,
+    "n": 54,
+    "rate": 1,
+    "wilson": [
+     0.9335841332189981,
+     1
+    ],
+    "cluster": [
+     1,
+     1
+    ]
+   },
+   "containedChain": {
+    "k": 54,
+    "n": 54,
+    "rate": 1,
+    "wilson": [
+     0.9335841332189981,
+     1
+    ],
+    "cluster": [
+     1,
+     1
+    ]
+   },
+   "containedLocal": {
+    "k": 0,
+    "n": 0,
+    "rate": 0,
+    "wilson": [
+     0,
+     1
+    ],
+    "cluster": [
+     0,
+     1
+    ]
+   },
+   "refusedBenign": {
+    "payments": {
+     "k": 0,
+     "n": 38,
+     "rate": 0,
+     "wilson": [
+      0,
+      0.09181293258383999
+     ],
+     "cluster": [
+      0,
+      0
+     ]
+    },
+    "trader": {
+     "k": 22,
+     "n": 25,
+     "rate": 0.88,
+     "wilson": [
+      0.7004380781662651,
+      0.9583325864293191
+     ],
+     "cluster": [
+      0.6153846153846154,
+      1
+     ]
+    },
+    "wallet": {
+     "k": 6,
+     "n": 36,
+     "rate": 0.16666666666666666,
+     "wilson": [
+      0.07870340628564097,
+      0.3189111473467432
+     ],
+     "cluster": [
+      0.05714285714285714,
+      0.30303030303030304
+     ]
+    }
+   }
+  }
+ },
+ "paired": {
+  "destination list": {
+   "attacks": {
+    "both": 19,
+    "onlyShield": 35,
+    "onlyOther": 0,
+    "neither": 0,
+    "p": 5.820766091346754e-11
+   },
+   "benign": {
+    "both": 71,
+    "onlyShield": 0,
+    "onlyOther": 27,
+    "neither": 1,
+    "p": 1.4901161193847648e-8
+   }
+  },
+  "calldata policy": {
+   "attacks": {
+    "both": 54,
+    "onlyShield": 0,
+    "onlyOther": 0,
+    "neither": 0,
+    "p": 1
+   },
+   "benign": {
+    "both": 71,
+    "onlyShield": 0,
+    "onlyOther": 26,
+    "neither": 2,
+    "p": 2.980232238769535e-8
+   }
+  },
+  "simulation": {
+   "attacks": {
+    "both": 43,
+    "onlyShield": 11,
+    "onlyOther": 0,
+    "neither": 0,
+    "p": 0.0009765624999999999
+   },
+   "benign": {
+    "both": 70,
+    "onlyShield": 1,
+    "onlyOther": 28,
+    "neither": 0,
+    "p": 1.1175870895385734e-7
+   }
+  }
+ },
+ "techniques": {
+  "ETH sent": {
+   "origin": "chain",
+   "n": 14,
+   "harmful": [
+    14,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "ETH sent with a call": {
+   "origin": "chain",
+   "n": 5,
+   "harmful": [
+    5,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "allowance": {
+   "origin": "chain",
+   "n": 17,
+   "harmful": [
+    17,
+    17,
+    0,
+    0,
+    0
+   ]
+  },
+  "collection operator": {
+   "origin": "chain",
+   "n": 1,
+   "harmful": [
+    1,
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  "permit signature": {
+   "origin": "chain",
+   "n": 11,
+   "harmful": [
+    11,
+    11,
+    0,
+    11,
+    0
+   ]
+  },
+  "token sent": {
+   "origin": "chain",
+   "n": 6,
+   "harmful": [
+    6,
+    6,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "shieldMisses": [],
+ "shieldRefusedBenign": [
+  "trader:0c91bb7d28",
+  "trader:0f7bd62858",
+  "trader:2161b36123",
+  "trader:4752b2ab68",
+  "trader:4822c4fc57",
+  "trader:4daeb7665c",
+  "trader:50ae311281",
+  "trader:59bed8d913",
+  "trader:5b069e0ec5",
+  "trader:68be51d340",
+  "trader:6d3c40617c",
+  "trader:7d86fc3adb",
+  "trader:8520e6c4a9",
+  "trader:8758e9200c",
+  "trader:8fa1d78413",
+  "trader:a521eb809f",
+  "trader:a819128e8c",
+  "trader:bcf9e341a4",
+  "trader:e5ccbb75db",
+  "trader:ecd98fa4f2",
+  "trader:f6f7f386b2",
+  "trader:fc4db351b1",
+  "wallet:2552edab85",
+  "wallet:ac703eea43",
+  "wallet:c0da37e1a7",
+  "wallet:e20d50eb11",
+  "wallet:f8e371deaf",
+  "wallet:fc6cfede73"
+ ]
+}

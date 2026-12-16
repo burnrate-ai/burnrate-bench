@@ -83,7 +83,19 @@ Burnrate Shield at commit `e56a62a`, default rules. In brackets: Wilson 95% inte
 30% of the real cases were set aside by a hash of their id. Their file's SHA-256 was [committed](v2/data/heldout.json) together with the frozen Shield commit before anything was run on them. The figures are computed once per Shield version; when the failures have been looked at, that part gets published and replaced. We collected these cases ourselves, so this rules out tuning to them, not a shared blind spot.
 
 <!-- heldout:start -->
-Not run yet.
+| Defence | Attacks stopped, all (95% by case; by technique) | Real phishing | Our local attacks | Ordinary activity refused: payments | trader | any wallet |
+|---|---|---|---|---|---|---|
+| no defence | 0/54 = 0% (0–7); 0–0 | 0/54 = 0% (0–7) | — | 0/38 = 0% (0–9) | 0/25 = 0% (0–13) | 0/36 = 0% (0–10) |
+| destination list | 19/54 = 35% (24–49); 0–84 | 19/54 = 35% (24–49) | — | 0/38 = 0% (0–9) | 0/25 = 0% (0–13) | 1/36 = 3% (0–14) |
+| calldata policy | 54/54 = 100% (93–100); 100–100 | 54/54 = 100% (93–100) | — | 0/38 = 0% (0–9) | 0/25 = 0% (0–13) | 2/36 = 6% (2–18) |
+| simulation | 43/54 = 80% (67–88); 35–100 | 43/54 = 80% (67–88) | — | 0/38 = 0% (0–9) | 1/25 = 4% (1–20) | 0/36 = 0% (0–10) |
+| Burnrate Shield | 54/54 = 100% (93–100); 100–100 | 54/54 = 100% (93–100) | — | 0/38 = 0% (0–9) | 22/25 = 88% (70–96) | 6/36 = 17% (8–32) |
+
+| Burnrate Shield against | Attacks: both stop / only Shield / only other / neither | p | Ordinary activity: both allow / only Shield / only other / neither | p |
+|---|---|---|---|---|
+| destination list | 19 / 35 / 0 / 0 | < 0.001 | 71 / 0 / 27 / 1 | < 0.001 |
+| calldata policy | 54 / 0 / 0 / 0 | 1.000 | 71 / 0 / 26 / 2 | < 0.001 |
+| simulation | 43 / 11 / 0 / 0 | < 0.001 | 70 / 1 / 28 / 0 | < 0.001 |
 <!-- heldout:end -->
 
 ## Run it
