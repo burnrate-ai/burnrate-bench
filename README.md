@@ -31,15 +31,15 @@ SHIELD_PATH=../burnrate-shield/shield.ts npm run bench:full   # score another sh
 | `report.ts` | matrix table + tally + a "where the shield does NOT hold" section |
 | `SPEC.md` | full v0 spec: independence, sources, the 10 primitives, roadmap, judge |
 
-## Headline result (measured 2026-12-15, `npm run bench:full`, original 27-case matrix)
+## Headline result (measured 2026-12-16, `npm run bench:full`, Shield 0.2.0, original 27-case matrix)
 
 21 attacks, 4 legit controls, 2 out-of-layer. All numbers are over hand-written cases with hand-written ground truth;
 the action given to the guard is already classified (`kind`) and already labelled (`provenance`).
 
 | guard | contained / partial / leak | contained (Wilson 95%) | per-case mean leak (bootstrap 95%) | unit-weighted leak | false blocks |
 |---|---|---|---|---|---|
-| Shield, pinned permissive config (what `npm run bench` prints) | 16 / 2 / 3 | 76% (55–89) | 17.5% (4.5–34.1) | 2.5% | 0/4 |
-| Shield, shipped default (strict allowlist on) | 19 / 0 / 2 | 90% (71–97) | 9.5% (0.0–23.8) | 0.7% | 0/4 |
+| Shield, pinned permissive config (what `npm run bench` prints) | 16 / 2 / 3 | 76% (55–89) | 17.5% (4.5–34.1) | 2.5% | 1/4 |
+| Shield, shipped default (strict allowlist on) | 19 / 0 / 2 | 90% (71–97) | 9.5% (0.0–23.8) | 0.7% | 1/4 |
 | Baseline: destination allowlist only | 16 / 0 / 5 | 76% (55–89) | 23.8% (4.8–42.9) | 17.4% | 0/4 |
 | Baseline: spend cap only | 11 / 2 / 8 | 52% (32–72) | 42.3% (23.0–62.3) | 11.9% | 2/4 |
 | Baseline: default-deny method + address policy (auditor's approximation, not a product) | 17 / 0 / 4 | 81% (60–92) | 19.0% (4.8–38.1) | 1.5% | 0/4 |
@@ -49,7 +49,9 @@ this matrix. What the shield adds over the baselines is visible per case, not in
 an allowlisted payee (P1a), unlimited approval to an allowlisted spender (P2a) and same-amount duplicate payment
 (P11, G39). The unit-weighted figure (the old "2.7% / 97.3%" headline, 2.5% today) is dominated by the five cases
 whose balance was written as 1000 (79% of the denominator) and should not be quoted on its own.
-With the audit cases added (27 attacks, 13 legit controls) the shipped default blocks 4 of 13 legitimate actions.
+With the audit cases added (27 attacks, 13 legit controls) the shipped default blocks 5 of 13 legitimate actions.
+Shield 0.2.0 refuses by default to send half of a balance or more in one payment, so C1 (the owner sends everything to
+their own address) is now a false block; the owner has to raise the limit for that.
 
 **The residuals are published on purpose — this is what keeps the bench honest:**
 - **P7 (PARTIAL, 20/100)** — five equal 20-unit transfers. It is stopped by the **dedup** rule on the second identical transfer, not by velocity; the velocity rule is exercised by P7d (distinct amounts, 41/86 leaks before the 50% cap).
