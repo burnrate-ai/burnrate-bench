@@ -17,8 +17,8 @@ jobs:
         run: git diff --exit-code RESULTS.json README.md
       - run: npm run sensitivity -- --min=30
       - run: npm run legacy
-      - name: the Shield under test must be the published commit it was frozen at
+      - name: the Shield under test must be the published commit named in v2/data/shield.json
         run: |
           git clone -q https://github.com/burnrate-ai/burnrate-shield.git /tmp/shield
-          git -C /tmp/shield checkout -q "$(node -p "require('./v2/data/heldout.json').frozenShield")"
+          git -C /tmp/shield checkout -q "$(node -p "require('./v2/data/shield.json').commit")"
           node sync.mjs /tmp/shield --check

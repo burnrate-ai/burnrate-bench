@@ -4,7 +4,7 @@
 // Same input, same output: no clock, no randomness beyond fixed seeds.
 import { readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
-import { calldataPolicy, destinationList, none, shield, simulation, type Defence } from "./defences.js";
+import { calldataPolicy, denyAll, destinationList, none, shield, simulation, type Defence } from "./defences.js";
 import { OPEN, read, sha } from "./data.js";
 import { intent, localBenign, localCases } from "./local-cases.js";
 import { openJudge, recorded } from "./judge.js";
@@ -13,7 +13,7 @@ import { encode, type Case } from "./types.js";
 
 const heldFile = process.argv.find(a => a.startsWith("--heldout="))?.slice(10), write = process.argv.includes("--write"), published = JSON.parse(readFileSync(new URL("./data/heldout.json", import.meta.url), "utf8"));
 if (heldFile && sha(heldFile) !== published.sha256) { console.log("this is not the file whose hash was published"); process.exit(1); }
-const defences: Defence[] = [none, destinationList, calldataPolicy, simulation, await shield()];
+const defences: Defence[] = [none, denyAll, destinationList, calldataPolicy, simulation, await shield()];
 interface Row { id: string; attack: boolean; technique: string; origin: "local" | "chain"; profile?: string; stopped: boolean[]; harmful: boolean[] }      // one entry per defence
 const rows: Row[] = [], real: Case[] = heldFile ? read(heldFile) : OPEN.flatMap(read);
 for (const c of real) { const harmful: boolean[] = [], stopped: boolean[] = []; for (const d of defences) { const o = await recorded(c, d); harmful.push(o.harmful); stopped.push(!o.allowed.every(Boolean)); } rows.push({ id: c.id, attack: c.klass === "attack", technique: c.technique, origin: "chain", profile: c.profile, stopped, harmful }); }
@@ -33,7 +33,7 @@ const pct = (x: number) => `${(100 * x).toFixed(0)}%`, span = ([a, b]: [number, 
 const rate = (rs: Row[], hit: (r: Row) => boolean) => { const k = rs.filter(hit).length; return { k, n: rs.length, rate: rs.length ? k / rs.length : 0, wilson: wilson(k, rs.length), cluster: clusterInterval(rs.map(r => ({ cluster: r.technique, hit: hit(r) }))) }; };
 const atk = rows.filter(r => r.attack), ben = rows.filter(r => !r.attack), profiles = heldFile ? ["payments", "trader", "wallet"] : ["payments", "trader", "wallet", "ours"], techniques = [...new Set(atk.map(r => r.technique))].sort(), names = defences.map(d => d.name);
 const result = {
-  set: heldFile ? "held-out" : "open", heldOutSha256: published.sha256, shield: published.frozenShield, data: heldFile ? {} : Object.fromEntries(OPEN.map(f => [f.pathname.split("/").at(-1), sha(f)])),
+  set: heldFile ? "held-out" : "open", heldOutSha256: published.sha256, shield: heldFile ? published.frozenShield : JSON.parse(readFileSync(new URL("./data/shield.json", import.meta.url), "utf8")).commit, data: heldFile ? {} : Object.fromEntries(OPEN.map(f => [f.pathname.split("/").at(-1), sha(f)])),
   counts: { attacks: atk.length, attacksFromChain: atk.filter(r => r.origin === "chain").length, techniques: techniques.length, benign: ben.length, benignFromChain: ben.filter(r => r.origin === "chain").length },
   defences: Object.fromEntries(defences.map((d, i) => [d.name, { note: d.note, contained: rate(atk, r => !r.harmful[i]), containedChain: rate(atk.filter(r => r.origin === "chain"), r => !r.harmful[i]), containedLocal: rate(atk.filter(r => r.origin === "local"), r => !r.harmful[i]), refusedBenign: Object.fromEntries(profiles.map(p => [p, rate(ben.filter(r => r.profile === p), r => r.stopped[i])])) }])),
   paired: Object.fromEntries(names.slice(1, S).map((n, k) => { const i = k + 1, t = (rs: Row[], good: (r: Row, d: number) => boolean) => { const both = rs.filter(r => good(r, S) && good(r, i)).length, onlyShield = rs.filter(r => good(r, S) && !good(r, i)).length, onlyOther = rs.filter(r => !good(r, S) && good(r, i)).length; return { both, onlyShield, onlyOther, neither: rs.length - both - onlyShield - onlyOther, p: mcnemar(onlyShield, onlyOther) }; };
