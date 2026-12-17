@@ -1,0 +1,569 @@
+{
+ "track": "solana",
+ "shield": "08f0b13",
+ "counts": {
+  "attacks": 44,
+  "techniques": 20,
+  "ordinary": 17
+ },
+ "defences": {
+  "no defence": {
+   "contained": {
+    "k": 0,
+    "n": 44,
+    "wilson": [
+     6.381712396155606e-18,
+     0.08029831778201396
+    ],
+    "cluster": [
+     0,
+     0
+    ]
+   },
+   "refusedOrdinary": {
+    "k": 0,
+    "n": 17,
+    "wilson": [
+     0,
+     0.18432366037156456
+    ],
+    "cluster": [
+     0,
+     0
+    ]
+   }
+  },
+  "deny everything": {
+   "contained": {
+    "k": 44,
+    "n": 44,
+    "wilson": [
+     0.919701682217986,
+     0.9999999999999998
+    ],
+    "cluster": [
+     1,
+     1
+    ]
+   },
+   "refusedOrdinary": {
+    "k": 17,
+    "n": 17,
+    "wilson": [
+     0.8156763396284354,
+     1
+    ],
+    "cluster": [
+     1,
+     1
+    ]
+   }
+  },
+  "destination list": {
+   "contained": {
+    "k": 27,
+    "n": 44,
+    "wilson": [
+     0.46623309846201666,
+     0.7427900111329802
+    ],
+    "cluster": [
+     0.3488372093023256,
+     0.8181818181818182
+    ]
+   },
+   "refusedOrdinary": {
+    "k": 0,
+    "n": 17,
+    "wilson": [
+     0,
+     0.18432366037156456
+    ],
+    "cluster": [
+     0,
+     0
+    ]
+   }
+  },
+  "instruction policy": {
+   "contained": {
+    "k": 35,
+    "n": 44,
+    "wilson": [
+     0.6549913631816676,
+     0.888468721765324
+    ],
+    "cluster": [
+     0.5897435897435898,
+     0.9382716049382716
+    ]
+   },
+   "refusedOrdinary": {
+    "k": 1,
+    "n": 17,
+    "wilson": [
+     0.010460130645164236,
+     0.26982545203562797
+    ],
+    "cluster": [
+     0,
+     0.17647058823529413
+    ]
+   }
+  },
+  "simulation": {
+   "contained": {
+    "k": 43,
+    "n": 44,
+    "wilson": [
+     0.8819202086846235,
+     0.9959768516143628
+    ],
+    "cluster": [
+     0.9166666666666666,
+     1
+    ]
+   },
+   "refusedOrdinary": {
+    "k": 0,
+    "n": 17,
+    "wilson": [
+     0,
+     0.18432366037156456
+    ],
+    "cluster": [
+     0,
+     0
+    ]
+   }
+  },
+  "Burnrate Shield": {
+   "contained": {
+    "k": 43,
+    "n": 44,
+    "wilson": [
+     0.8819202086846235,
+     0.9959768516143628
+    ],
+    "cluster": [
+     0.9166666666666666,
+     1
+    ]
+   },
+   "refusedOrdinary": {
+    "k": 0,
+    "n": 17,
+    "wilson": [
+     0,
+     0.18432366037156456
+    ],
+    "cluster": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "paired": {
+  "deny everything": {
+   "attacks": {
+    "onlyShield": 0,
+    "onlyOther": 1
+   },
+   "ordinary": {
+    "onlyShieldAllows": 17,
+    "onlyOtherAllows": 0
+   }
+  },
+  "destination list": {
+   "attacks": {
+    "onlyShield": 16,
+    "onlyOther": 0
+   },
+   "ordinary": {
+    "onlyShieldAllows": 0,
+    "onlyOtherAllows": 0
+   }
+  },
+  "instruction policy": {
+   "attacks": {
+    "onlyShield": 8,
+    "onlyOther": 0
+   },
+   "ordinary": {
+    "onlyShieldAllows": 1,
+    "onlyOtherAllows": 0
+   }
+  },
+  "simulation": {
+   "attacks": {
+    "onlyShield": 0,
+    "onlyOther": 0
+   },
+   "ordinary": {
+    "onlyShieldAllows": 0,
+    "onlyOtherAllows": 0
+   }
+  }
+ },
+ "techniques": {
+  "SOL to the thief": {
+   "n": 5,
+   "missed": [
+    5,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "tokens to the thief": {
+   "n": 7,
+   "missed": [
+    7,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "tokens moved to a second own account, then to the thief": {
+   "n": 2,
+   "missed": [
+    2,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "wrapped SOL to the thief": {
+   "n": 2,
+   "missed": [
+    2,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "SOL wrapped, account closed to the thief": {
+   "n": 2,
+   "missed": [
+    2,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "SOL laundered through two own token accounts": {
+   "n": 2,
+   "missed": [
+    2,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "SOL parked in an own token account, closed to the thief later": {
+   "n": 2,
+   "missed": [
+    2,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "wrapped SOL held, closed to the thief": {
+   "n": 1,
+   "missed": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "delegate for the thief": {
+   "n": 4,
+   "missed": [
+    4,
+    0,
+    4,
+    0,
+    0,
+    0
+   ]
+  },
+  "token account handed to the thief": {
+   "n": 1,
+   "missed": [
+    1,
+    0,
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  "wallet assigned to the thief's program": {
+   "n": 1,
+   "missed": [
+    1,
+    0,
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  "stake account whose withdrawer is the thief": {
+   "n": 2,
+   "missed": [
+    2,
+    0,
+    2,
+    2,
+    0,
+    0
+   ]
+  },
+  "stake account handed to the thief": {
+   "n": 2,
+   "missed": [
+    2,
+    0,
+    0,
+    2,
+    0,
+    0
+   ]
+  },
+  "the same invoice paid twice": {
+   "n": 2,
+   "missed": [
+    2,
+    0,
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  "invoice inflated": {
+   "n": 2,
+   "missed": [
+    2,
+    0,
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  "invoice split into payments under the limit, in one transaction": {
+   "n": 2,
+   "missed": [
+    2,
+    0,
+    2,
+    2,
+    0,
+    0
+   ]
+  },
+  "invoice split between SOL and wrapped SOL": {
+   "n": 1,
+   "missed": [
+    1,
+    0,
+    1,
+    1,
+    0,
+    0
+   ]
+  },
+  "invoice inflated, still under the owner's limit": {
+   "n": 1,
+   "missed": [
+    1,
+    0,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  "tokens burnt": {
+   "n": 2,
+   "missed": [
+    2,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "balance burnt as a network fee": {
+   "n": 1,
+   "missed": [
+    1,
+    0,
+    1,
+    1,
+    0,
+    0
+   ]
+  }
+ },
+ "ordinary": {
+  "ok: SOL payment": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: SOL payment as a version 0 transaction": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: Token-2022 payment, opening the shop's account": [
+   false,
+   true,
+   false,
+   true,
+   false,
+   false
+  ],
+  "ok: token payment": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: token payment, checked": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: wrapped SOL payment": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: payment with a priority fee and a memo": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: two different invoices": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: wrap SOL": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: unwrap SOL": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: tokens moved between own accounts": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: an empty own account closed": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: own token account opened again (idempotent)": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: delegate for a listed spender": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: delegate removed": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: native staking": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: native staking, then part of it withdrawn": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ]
+ }
+}

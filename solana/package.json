@@ -1,0 +1,12 @@
+{
+  "name": "burnrate-bench-solana",
+  "private": true,
+  "type": "module",
+  "description": "The Solana track: a local Solana VM (LiteSVM, Linux and macOS only) and the libraries that build its transactions. Kept apart because LiteSVM has no Windows build.",
+  "dependencies": {
+    "@solana/spl-token": "0.4.15",
+    "@solana/web3.js": "1.99.0",
+    "litesvm": "1.6.4",
+    "tsx": "^4.19.2"
+  }
+}

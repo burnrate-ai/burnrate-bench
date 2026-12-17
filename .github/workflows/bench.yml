@@ -5,7 +5,7 @@ permissions:
 jobs:
   bench:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,10 +15,20 @@ jobs:
       - run: npm run reproduce
       - name: the committed results must be what this run produced
         run: git diff --exit-code RESULTS.json README.md
-      - run: npm run sensitivity -- --min=30
+      - run: npm run sensitivity -- --min=40
       - run: npm run legacy
       - name: the Shield under test must be the published commit named in v2/data/shield.json
         run: |
           git clone -q https://github.com/burnrate-ai/burnrate-shield.git /tmp/shield
           git -C /tmp/shield checkout -q "$(node -p "require('./v2/data/shield.json').commit")"
           node sync.mjs /tmp/shield --check
+  solana:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm run solana
+      - name: the committed Solana results must be what this run produced
+        run: git diff --exit-code RESULTS.solana.json README.md

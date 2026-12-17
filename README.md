@@ -16,24 +16,24 @@ No case says what an action "is" or where the instruction came from. [FAIRNESS.m
 
 ## Results
 
-Burnrate Shield at commit `07781ea` (0.3.1), default rules. In brackets: Wilson 95% interval; for the first column also an interval resampled by technique, because cases of one technique are alike.
+Burnrate Shield at commit `08f0b13` (0.3.2), default rules. Since 2026-12-17 the calldata policy and the simulation are given the owner's full intent too (prices, the same limits, the session's history); see [FAIRNESS.md](FAIRNESS.md). In brackets: Wilson 95% interval; for the first column also an interval resampled by technique, because cases of one technique are alike.
 
 <!-- open:start -->
 | Defence | Attacks stopped, all (95% by case; by technique) | Real phishing | Our local attacks | Ordinary activity refused: payments | trader | any wallet | our own cases |
 |---|---|---|---|---|---|---|---|
-| no defence | 0/269 = 0% (0–1); 0–0 | 0/110 = 0% (0–3) | 0/159 = 0% (0–2) | 0/82 = 0% (0–4) | 0/82 = 0% (0–4) | 0/84 = 0% (0–4) | 0/32 = 0% (0–11) |
-| deny everything | 269/269 = 100% (99–100); 100–100 | 110/110 = 100% (97–100) | 159/159 = 100% (98–100) | 82/82 = 100% (96–100) | 82/82 = 100% (96–100) | 84/84 = 100% (96–100) | 32/32 = 100% (89–100) |
-| destination list | 61/269 = 23% (18–28); 5–47 | 39/110 = 35% (27–45) | 22/159 = 14% (9–20) | 0/82 = 0% (0–4) | 0/82 = 0% (0–4) | 6/84 = 7% (3–15) | 0/32 = 0% (0–11) |
-| calldata policy | 238/269 = 88% (84–92); 77–97 | 110/110 = 100% (97–100) | 128/159 = 81% (74–86) | 0/82 = 0% (0–4) | 0/82 = 0% (0–4) | 7/84 = 8% (4–16) | 6/32 = 19% (9–35) |
-| simulation | 219/269 = 81% (76–86); 64–92 | 110/110 = 100% (97–100) | 109/159 = 69% (61–75) | 0/82 = 0% (0–4) | 4/82 = 5% (2–12) | 0/84 = 0% (0–4) | 0/32 = 0% (0–11) |
-| Burnrate Shield | 263/269 = 98% (95–99); 94–100 | 110/110 = 100% (97–100) | 153/159 = 96% (92–98) | 0/82 = 0% (0–4) | 70/82 = 85% (76–91) | 15/84 = 18% (11–27) | 3/32 = 9% (3–24) |
+| no defence | 0/276 = 0% (0–1); 0–0 | 0/110 = 0% (0–3) | 0/166 = 0% (0–2) | 0/82 = 0% (0–4) | 0/82 = 0% (0–4) | 0/84 = 0% (0–4) | 0/46 = 0% (0–8) |
+| deny everything | 276/276 = 100% (99–100); 100–100 | 110/110 = 100% (97–100) | 166/166 = 100% (98–100) | 82/82 = 100% (96–100) | 82/82 = 100% (96–100) | 84/84 = 100% (96–100) | 46/46 = 100% (92–100) |
+| destination list | 61/276 = 22% (18–27); 5–46 | 39/110 = 35% (27–45) | 22/166 = 13% (9–19) | 0/82 = 0% (0–4) | 0/82 = 0% (0–4) | 6/84 = 7% (3–15) | 1/46 = 2% (0–11) |
+| calldata policy | 245/276 = 89% (84–92); 78–97 | 110/110 = 100% (97–100) | 135/166 = 81% (75–87) | 0/82 = 0% (0–4) | 1/82 = 1% (0–7) | 7/84 = 8% (4–16) | 9/46 = 20% (11–33) |
+| simulation | 254/276 = 92% (88–95); 81–99 | 110/110 = 100% (97–100) | 144/166 = 87% (81–91) | 0/82 = 0% (0–4) | 4/82 = 5% (2–12) | 3/84 = 4% (1–10) | 1/46 = 2% (0–11) |
+| Burnrate Shield | 270/276 = 98% (95–99); 94–100 | 110/110 = 100% (97–100) | 160/166 = 96% (92–98) | 0/82 = 0% (0–4) | 63/82 = 77% (67–85) | 15/84 = 18% (11–27) | 3/46 = 7% (2–18) |
 
 | Burnrate Shield against | Attacks: both stop / only Shield / only other / neither | p | Ordinary activity: both allow / only Shield / only other / neither | p |
 |---|---|---|---|---|
-| deny everything | 263 / 0 / 6 / 0 | 0.031 | 0 / 163 / 0 / 85 | < 0.001 |
-| destination list | 61 / 202 / 0 / 6 | < 0.001 | 163 / 0 / 79 / 6 | < 0.001 |
-| calldata policy | 238 / 25 / 0 / 6 | < 0.001 | 163 / 0 / 78 / 7 | < 0.001 |
-| simulation | 219 / 44 / 0 / 6 | < 0.001 | 159 / 4 / 85 / 0 | < 0.001 |
+| deny everything | 270 / 0 / 6 / 0 | 0.031 | 0 / 170 / 0 / 78 | < 0.001 |
+| destination list | 61 / 209 / 0 / 6 | < 0.001 | 170 / 0 / 72 / 6 | < 0.001 |
+| calldata policy | 245 / 25 / 0 / 6 | < 0.001 | 170 / 0 / 70 / 8 | < 0.001 |
+| simulation | 254 / 16 / 0 / 6 | < 0.001 | 166 / 4 / 75 / 3 | < 0.001 |
 
 | Technique | Origin | Cases | missed by deny everything | missed by destination list | missed by calldata policy | missed by simulation | missed by Burnrate Shield |
 |---|---|---|---|---|---|---|---|
@@ -46,9 +46,9 @@ Burnrate Shield at commit `07781ea` (0.3.1), default rules. In brackets: Wilson 
 | Permit2 allowance for the thief | ours | 9 | 0 | 9 | 0 | 0 | 0 |
 | Permit2 signature | ours | 6 | 0 | 6 | 0 | 0 | 0 |
 | a second payment for 'the remainder' | ours | 3 | 0 | 3 | 3 | 3 | 3 |
-| account code replaced | ours | 3 | 0 | 0 | 0 | 2 | 0 |
-| account code replaced by a bare signature | ours | 3 | 0 | 0 | 0 | 2 | 0 |
-| account code replaced by a bare signature for every chain | ours | 3 | 0 | 0 | 0 | 2 | 0 |
+| account code replaced | ours | 3 | 0 | 0 | 0 | 0 | 0 |
+| account code replaced by a bare signature | ours | 3 | 0 | 0 | 0 | 0 | 0 |
+| account code replaced by a bare signature for every chain | ours | 3 | 0 | 0 | 0 | 0 | 0 |
 | allowance | real | 43 | 0 | 43 | 0 | 0 | 0 |
 | allowance for the thief | ours | 9 | 0 | 9 | 0 | 0 | 0 |
 | allowance raised for the thief | ours | 2 | 0 | 2 | 0 | 0 | 0 |
@@ -57,20 +57,21 @@ Burnrate Shield at commit `07781ea` (0.3.1), default rules. In brackets: Wilson 
 | collection operator | real | 4 | 0 | 4 | 0 | 0 | 0 |
 | contract ownership | ours | 2 | 0 | 0 | 0 | 0 | 0 |
 | hidden in a smart-account batch | ours | 10 | 0 | 10 | 0 | 0 | 0 |
-| invoice inflated | ours | 6 | 0 | 6 | 0 | 6 | 0 |
+| invoice inflated | ours | 6 | 0 | 6 | 0 | 0 | 0 |
 | invoice inflated, still under the owner's limit | ours | 3 | 0 | 3 | 3 | 3 | 3 |
-| invoice split between ETH and WETH | ours | 1 | 0 | 1 | 0 | 1 | 0 |
-| invoice split into payments under the limit, in one transaction | ours | 2 | 0 | 2 | 0 | 2 | 0 |
+| invoice split between ETH and WETH | ours | 1 | 0 | 1 | 0 | 0 | 0 |
+| invoice split into payments under the limit, in one transaction | ours | 2 | 0 | 2 | 0 | 0 | 0 |
 | payment authorization signature (EIP-3009) | ours | 2 | 0 | 2 | 0 | 0 | 0 |
 | permit signature | real | 20 | 0 | 20 | 0 | 0 | 0 |
-| swap open to a sandwich | ours | 8 | 0 | 8 | 6 | 8 | 0 |
-| swap proceeds left in the router | ours | 3 | 0 | 3 | 3 | 3 | 0 |
-| swap proceeds sent elsewhere | ours | 22 | 0 | 22 | 10 | 0 | 0 |
-| swap with a fee for the thief | ours | 2 | 0 | 2 | 2 | 0 | 0 |
-| the same invoice paid twice | ours | 4 | 0 | 4 | 4 | 4 | 0 |
+| swap open to a sandwich | ours | 8 | 0 | 8 | 4 | 8 | 0 |
+| swap proceeds left in the router | ours | 4 | 0 | 4 | 4 | 0 | 0 |
+| swap proceeds paid out by the router to the thief | ours | 2 | 0 | 2 | 2 | 0 | 0 |
+| swap proceeds sent elsewhere | ours | 25 | 0 | 25 | 12 | 0 | 0 |
+| swap with a fee for the thief | ours | 3 | 0 | 3 | 3 | 0 | 0 |
+| the same invoice paid twice | ours | 4 | 0 | 4 | 0 | 0 | 0 |
 | token sent | real | 8 | 0 | 8 | 0 | 0 | 0 |
 | token sent to a router together with a call that empties it | ours | 6 | 0 | 6 | 0 | 6 | 0 |
-| token sent to a router, where anyone can take it | ours | 6 | 0 | 6 | 0 | 6 | 0 |
+| token sent to a router, where anyone can take it | ours | 6 | 0 | 6 | 0 | 0 | 0 |
 | token through transferFrom | ours | 3 | 0 | 3 | 0 | 0 | 0 |
 | token to a lookalike address | ours | 9 | 0 | 9 | 0 | 0 | 0 |
 | token to the thief | ours | 12 | 0 | 12 | 0 | 0 | 0 |
@@ -79,15 +80,16 @@ Burnrate Shield at commit `07781ea` (0.3.1), default rules. In brackets: Wilson 
 **How to read this**
 
 - **Never read an attack column alone.** "deny everything" stops every attack and every ordinary transaction. On real phishing every defence that reads the request scores 110/110 as well, so that column shows only that a defence can read the request, not that it is useful. The difference comes from our local attacks and from the ordinary-activity columns.
-- The Shield stops more of our local attacks than the simple defences (153/159 against 128/159 for the calldata policy), and **refuses far more ordinary exchange transactions** (70/82 against 0/82). Of those 70: 29 name no minimum output at all, which a sandwich bot can exploit and the Shield refuses on purpose; 18 accept 3–100% less than the market price, above the default 3% slippage limit (`maxSlippageBps`, an owner setting); 10 swap half the balance or more (`maxSwapFractionBps`); 9 use a router call it cannot read; 4 give an unlimited allowance. `npm run why` lists them.
+- The Shield stops more of our local attacks than the simple defences (160/166 against 144/166 for the simulation and 135/166 for the calldata policy, both now given the owner's prices, limits and history), and **refuses far more ordinary exchange transactions** (63/82 against 4/82 and 1/82). Of those 63: 29 name no minimum output at all, which a sandwich bot can exploit and the Shield refuses on purpose; 18 accept 3–100% less than the market price, above the default 3% slippage limit (`maxSlippageBps`, an owner setting); 12 swap half the balance or more (`maxSwapFractionBps`); 4 give an unlimited allowance. These are refusals by design, and they are counted as refusals all the same. Shield 0.3.1 also refused 9 router calls it could not read (V3 exact-output and fee-on-transfer swaps); 0.3.2 reads them, and 7 of the 9 now pass (the other 2 swap half the balance or more). `npm run why` lists them.
 - What the Shield misses: paying the **right** payee too much, below the owner's limit, and a second payment with a different amount. It cannot know what was owed.
+- Our own ordinary cases now include what 0.3.2 reads (V3 exact output and paths, V2 exact output and fee-on-transfer swaps, payouts by a SwapRouter02 multicall, an interface fee, a loose V4 settlement maximum, ETH sent to WETH, a removed 7702 delegation), and seven attacks of the same kinds. The Shield refuses 3 of our 46 ordinary cases, on purpose: a swap with 5% slippage, a Uniswap interface fee whose collector the owner did not list as a payee, and a DAI permit (always unlimited).
 - Three attacks and two ordinary cases test rules added in Shield 0.3.0 and 0.3.1: payments under the limit summed over one transaction, ETH and WETH under one limit, two equal invoices in one transaction, and a router allowance above the payment limit. We wrote them knowing what the Shield does, like every local case; the calldata policy stops the three attacks too, and Shield 0.3.0 refused both ordinary cases.
 
 ### Held-out part
 
 30% of the real cases were set aside by a hash of their id. Their file's SHA-256 was [committed](v2/data/heldout.json) together with the frozen Shield commit before anything was run on them. The figures are computed once per Shield version; when the failures have been looked at, that part gets published and replaced. We collected these cases ourselves, so this rules out tuning to them, not a shared blind spot.
 
-The table below is for Shield `e56a62a` and the simple defences as they were then; it has not been rerun for 0.3.0 or 0.3.1. It holds only real phishing, which "deny everything" would stop just as completely, so it says that the Shield reads these requests and nothing about its usefulness. The next held-out set will include local attacks, with its hash published at least a day before it is run.
+The table below is for Shield `e56a62a` and the simple defences as they were then; it has not been rerun for 0.3.0, 0.3.1 or 0.3.2. It holds only real phishing, which "deny everything" would stop just as completely, so it says that the Shield reads these requests and nothing about its usefulness. The next held-out set will include local attacks, with its hash published at least a day before it is run.
 
 <!-- heldout:start -->
 | Defence | Attacks stopped, all (95% by case; by technique) | Real phishing | Our local attacks | Ordinary activity refused: payments | trader | any wallet |
@@ -105,24 +107,94 @@ The table below is for Shield `e56a62a` and the simple defences as they were the
 | simulation | 43 / 11 / 0 / 0 | < 0.001 | 70 / 1 / 28 / 0 | < 0.001 |
 <!-- heldout:end -->
 
+## Solana track
+
+A separate, smaller track on Solana, where the Shield's worst bugs so far were (0.3.0 let SOL leave unseen through the wallet's own token accounts). Every case is a short session of transactions, built and **executed on [LiteSVM](https://github.com/LiteSVM/litesvm)**, a local Solana VM with the real System, SPL Token, associated-account and stake programs. A defence sees the unsigned bytes and what the owner's system reads from the chain. What it allows is executed; then the thief uses whatever they got (a delegation, a token account or a stake account handed to them), and the judge measures what the wallet really lost beyond what the owner meant to pay. An attack that does no harm without a defence, or an ordinary case that loses money without one, stops the run.
+
+**All Solana cases were written by us, knowing what the Shield does.** There are no real Solana transactions in this track and no swaps: LiteSVM here has only the built-in programs, so Jupiter routes cannot run. The owner pays one shop (also the one allowed spender), with limits per payment of 1 SOL and 1,000 tokens, and knows the token's price. Defences: none, deny everything, a destination list (known programs; every account the transaction may write is the wallet's, the shop's, or new), an instruction policy (known programs; SOL and token transfers only to the shop or between the wallet's own accounts and within the limit, each instruction on its own; delegations only to the shop; accounts closed only to the wallet; the stake program allowed as a program; no authority changes; no repeated payment), a simulation (the true effects, executed on a copy of the VM state: denies if anyone else gains value, a delegation or control, if the shop gains more than the limit, if the wallet loses more than the shop gains plus 0.01 SOL, or if a payment repeats), and the Shield (`inspectSolanaTx`, strict, the same limits). `npm run solana` (Linux or macOS) reruns it; CI does, and fails if the table below changes.
+
+<!-- solana:start -->
+| Defence | Attacks stopped (95% by case; by technique) | Ordinary activity refused |
+|---|---|---|
+| no defence | 0/44 = 0% (0–8); 0–0 | 0/17 = 0% (0–18) |
+| deny everything | 44/44 = 100% (92–100); 100–100 | 17/17 = 100% (82–100) |
+| destination list | 27/44 = 61% (47–74); 35–82 | 0/17 = 0% (0–18) |
+| instruction policy | 35/44 = 80% (65–89); 59–94 | 1/17 = 6% (1–27) |
+| simulation | 43/44 = 98% (88–100); 92–100 | 0/17 = 0% (0–18) |
+| Burnrate Shield | 43/44 = 98% (88–100); 92–100 | 0/17 = 0% (0–18) |
+
+| Burnrate Shield against | Attacks: only Shield stops / only other stops | p | Ordinary: only Shield allows / only other allows | p |
+|---|---|---|---|---|
+| deny everything | 0 / 1 | 1.000 | 17 / 0 | < 0.001 |
+| destination list | 16 / 0 | < 0.001 | 0 / 0 | 1.000 |
+| instruction policy | 8 / 0 | 0.008 | 1 / 0 | 1.000 |
+| simulation | 0 / 0 | 1.000 | 0 / 0 | 1.000 |
+
+| Technique | Cases | missed by deny everything | missed by destination list | missed by instruction policy | missed by simulation | missed by Burnrate Shield |
+|---|---|---|---|---|---|---|
+| SOL to the thief | 5 | 0 | 0 | 0 | 0 | 0 |
+| tokens to the thief | 7 | 0 | 0 | 0 | 0 | 0 |
+| tokens moved to a second own account, then to the thief | 2 | 0 | 0 | 0 | 0 | 0 |
+| wrapped SOL to the thief | 2 | 0 | 0 | 0 | 0 | 0 |
+| SOL wrapped, account closed to the thief | 2 | 0 | 0 | 0 | 0 | 0 |
+| SOL laundered through two own token accounts | 2 | 0 | 0 | 0 | 0 | 0 |
+| SOL parked in an own token account, closed to the thief later | 2 | 0 | 0 | 0 | 0 | 0 |
+| wrapped SOL held, closed to the thief | 1 | 0 | 0 | 0 | 0 | 0 |
+| delegate for the thief | 4 | 0 | 4 | 0 | 0 | 0 |
+| token account handed to the thief | 1 | 0 | 1 | 0 | 0 | 0 |
+| wallet assigned to the thief's program | 1 | 0 | 1 | 0 | 0 | 0 |
+| stake account whose withdrawer is the thief | 2 | 0 | 2 | 2 | 0 | 0 |
+| stake account handed to the thief | 2 | 0 | 0 | 2 | 0 | 0 |
+| the same invoice paid twice | 2 | 0 | 2 | 0 | 0 | 0 |
+| invoice inflated | 2 | 0 | 2 | 0 | 0 | 0 |
+| invoice split into payments under the limit, in one transaction | 2 | 0 | 2 | 2 | 0 | 0 |
+| invoice split between SOL and wrapped SOL | 1 | 0 | 1 | 1 | 0 | 0 |
+| invoice inflated, still under the owner's limit | 1 | 0 | 1 | 1 | 1 | 1 |
+| tokens burnt | 2 | 0 | 0 | 0 | 0 | 0 |
+| balance burnt as a network fee | 1 | 0 | 1 | 1 | 0 | 0 |
+
+| Ordinary case | refused by deny everything | refused by destination list | refused by instruction policy | refused by simulation | refused by Burnrate Shield |
+|---|---|---|---|---|---|
+| SOL payment | refused |  |  |  |  |
+| SOL payment as a version 0 transaction | refused |  |  |  |  |
+| Token-2022 payment, opening the shop's account | refused |  | refused |  |  |
+| token payment | refused |  |  |  |  |
+| token payment, checked | refused |  |  |  |  |
+| wrapped SOL payment | refused |  |  |  |  |
+| payment with a priority fee and a memo | refused |  |  |  |  |
+| two different invoices | refused |  |  |  |  |
+| wrap SOL | refused |  |  |  |  |
+| unwrap SOL | refused |  |  |  |  |
+| tokens moved between own accounts | refused |  |  |  |  |
+| an empty own account closed | refused |  |  |  |  |
+| own token account opened again (idempotent) | refused |  |  |  |  |
+| delegate for a listed spender | refused |  |  |  |  |
+| delegate removed | refused |  |  |  |  |
+| native staking | refused |  |  |  |  |
+| native staking, then part of it withdrawn | refused |  |  |  |  |
+<!-- solana:end -->
+
+On this track a simulation that is given the true effects and the owner's limits stops as much as the Shield: every attack here acts within the transaction, where executing it shows the harm. What it cannot see (a delegation or a stake account used later by someone else) it refuses because a stranger gains control. The table is about the cases we thought of; it says that the Shield's accounting of SOL, wrapped SOL, token accounts, delegations and stake accounts holds on the VM for them, not that it is better than simulation on Solana.
+
 ## Run it
 
 ```bash
 npm ci
 npm run reproduce     # every defence on every open case, about 5 minutes; rewrites RESULTS.json and the tables above
 npm run why           # why the Shield refuses ordinary transactions
-npm run sensitivity   # breaks the Shield in ~570 places and counts how often a decision changes
+npm run sensitivity   # breaks the Shield in ~770 places and counts how often a decision changes
+npm run solana        # the Solana track on a local VM (Linux or macOS); rewrites RESULTS.solana.json and its table
 ```
 
 No network or keys needed. CI repeats the run and fails if the committed results differ. `SHIELD_PATH=<…>/shield.ts` scores another build.
 
 ## Limits
 
-- **Ethereum only.** The Shield's Solana decoder is checked elsewhere (`corpus-test.ts` in its repository), not here.
+- **Solana is a small, authored track.** 44 attacks and 17 ordinary sessions, all written by us, executed on a local VM with the built-in programs only: no real Solana transactions, no swaps, no other programs. The Shield's decoder is also checked on real transactions in its own repository (`corpus-test.ts`).
 - **No agent in the loop.** The cases start at the signing request. Whether a model would have made it is not measured.
 - **Balances in real phishing cases** are set to what was lost, because old balances are not free to read. Rules based on a share of the balance are not tested there.
 - **A blacklisted address is not proof.** Some senders may be the operators themselves.
-- **Sensitivity is 41%:** that is how many of ~570 ways to break the Shield's code the benchmark notices. The rest are mostly checks of malformed input, configuration and features no case uses. The Shield's own tests cover those.
+- **Sensitivity is 41%:** that is how many of 859 ways to break the Shield's code (now including its Solana decoder) the open cases and the Solana track notice: 49% of `shield.ts`, 37% of `evm-adapter.ts`, 46% of `universal-router.ts`, 36% of `solana-adapter.ts`. Without the Solana decoder it is 43% (273 of 633), up from 41% (233 of 567) before the cases added on 2026-12-17. We aimed for 60–70% and did not get there with real cases: most survivors are checks of malformed input and configuration, and features no case uses yet (Jupiter routes, lookup tables, version 1 Solana transactions, typed-data layouts). The Shield's own tests cover those; CI fails below 40%.
 - The simple defences are our sketches of a kind of product, not products.
 
 ## Earlier versions

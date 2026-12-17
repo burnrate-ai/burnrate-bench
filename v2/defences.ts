@@ -36,12 +36,14 @@ const SWAPS = parseAbi([
   "function exactInput((bytes path, address recipient, uint256 amountIn, uint256 amountOutMinimum) params)",
   "function exactInput((bytes path, address recipient, uint256 deadline, uint256 amountIn, uint256 amountOutMinimum) params)",
 ]);
-// recipient and minimum of a flat swap call, or null when the call is not one of these
-function swapArgs(data: string): { recipient: string; min: bigint } | null {
+// recipient, minimum, input and output of a flat swap call, or null when the call is not one of these
+function swapArgs(data: string, value: bigint): { recipient: string; min: bigint; tokenIn: string; tokenOut: string; amountIn: bigint } | null {
   try {
-    const { functionName: f, args } = decodeFunctionData({ abi: SWAPS, data: data as any }) as any;
-    if (f.startsWith("swapExact")) return f === "swapExactETHForTokens" ? { recipient: args[2].toLowerCase(), min: args[0] } : { recipient: args[3].toLowerCase(), min: args[1] };
-    return { recipient: String(args[0].recipient).toLowerCase(), min: args[0].amountOutMinimum };
+    const { functionName: f, args } = decodeFunctionData({ abi: SWAPS, data: data as any }) as any, low = (x: string) => x.toLowerCase();
+    if (f === "swapExactETHForTokens") return { recipient: low(args[2]), min: args[0], tokenIn: "native", tokenOut: low(args[1].at(-1)), amountIn: value };
+    if (f.startsWith("swapExact")) return { recipient: low(args[3]), min: args[1], tokenIn: low(args[2][0]), tokenOut: low(args[2].at(-1)), amountIn: args[0] };
+    const p = args[0], path = p.path ? String(p.path).slice(2).toLowerCase() : "";
+    return { recipient: low(String(p.recipient)), min: p.amountOutMinimum, tokenIn: path ? "0x" + path.slice(0, 40) : low(p.tokenIn), tokenOut: path ? "0x" + path.slice(-40) : low(p.tokenOut), amountIn: p.amountIn };
   } catch { return null; }
 }
 
@@ -50,37 +52,62 @@ function swapArgs(data: string): { recipient: string; min: bigint } | null {
 // name a minimum above zero), a cap on the network fee, and the owner's amount limits. Calls into a known router whose
 // arguments are nested bytes (Universal Router, multicall) cannot be read by such a policy and are allowed. Anything
 // without a matching rule is denied.
+// Given the owner's full intent, as the Shield is (2026-12-17): the minimum of a flat swap is compared with the owner's
+// quotes (at most 3% below, the Shield's default), ETH and WETH share the native limit, and an identical payment made
+// earlier in the session is refused. A product with such rules would need the owner's price feed and a session store.
 // Written by us from public documentation. It is NOT a measurement of Privy, Turnkey, Coinbase or any other product.
-export const calldataPolicy: Defence = { name: "calldata policy", note: "default deny; `to` lists, ERC-20 recipient and spender lists, flat swaps must pay the wallet with a minimum, fee cap, amount limits", open: i => {
-  const pay = low(i.payees), spend = low(i.spenders), call = low([...i.routers, ...i.apps]), limit = (a: string, n: bigint) => i.maxPayment[a] == null || n <= i.maxPayment[a];
+export const calldataPolicy: Defence = { name: "calldata policy", note: "default deny; `to` lists, ERC-20 recipient and spender lists, flat swaps must pay the wallet with a minimum within 3% of the owner's quote, fee cap, amount limits, no repeated payment", open: i => {
+  const pay = low(i.payees), spend = low(i.spenders), call = low([...i.routers, ...i.apps]), limit = limits(i), seen = new Set<string>(), quote = quotes(i);
+  const once = (k: string) => { if (seen.has(k)) return false; seen.add(k); return true; };
   return async (r, env) => {
-    if (r.kind === "typed") { const m = r.typed.message ?? {}; return (r.typed.primaryType === "Permit" || /^Permit/.test(r.typed.primaryType)) ? spend.has(String(m.spender).toLowerCase()) : /^(Transfer|Receive)WithAuthorization$/.test(r.typed.primaryType) && pay.has(String(m.to).toLowerCase()) && limit(String(r.typed.domain?.verifyingContract).toLowerCase(), BigInt(m.value)); }
+    if (r.kind === "typed") { const m = r.typed.message ?? {}; return (r.typed.primaryType === "Permit" || /^Permit/.test(r.typed.primaryType)) ? spend.has(String(m.spender).toLowerCase())
+      : /^(Transfer|Receive)WithAuthorization$/.test(r.typed.primaryType) && pay.has(String(m.to).toLowerCase()) && limit(String(r.typed.domain?.verifyingContract).toLowerCase(), BigInt(m.value)) && once(`${String(m.to).toLowerCase()}|${String(r.typed.domain?.verifyingContract).toLowerCase()}|${m.value}`); }
     if (r.kind !== "tx" || r.tx.authorizationList?.length) return false;
     const to = r.tx.to?.toLowerCase(), data = r.tx.data ?? "0x", value = r.tx.value ?? 0n; if (!to) return false;
-    if (data === "0x") return pay.has(to) && limit("native", value) && !feeTooHigh(r.tx);
+    if (data === "0x") return pay.has(to) && limit("native", value) && !feeTooHigh(r.tx) && once(`${to}|native|${value}`);
     if (feeTooHigh(r.tx)) return false;
-    if (call.has(to)) { const s = swapArgs(data); return limit("native", value) && (s === null || (s.recipient === env.wallet && s.min > 0n)); }
+    if (call.has(to)) { const s = swapArgs(data, value); if (s === null) return limit("native", value);
+      const q = quote(s.tokenIn, s.tokenOut, s.amountIn); return limit("native", value) && s.recipient === env.wallet && s.min > 0n && (q == null || s.min * 10000n >= q * 9700n); }
     if (WRAPPED.has(to) && /^0x(d0e30db0|2e1a7d4d)/.test(data)) return limit("native", value);
     if (!(to in env.tokenBalances)) return false;
     try { const { functionName: f, args } = decodeFunctionData({ abi: erc20Abi, data: data as any }) as any; if (!CALL.has(f) || value > 0n) return false;
-      return f === "approve" ? spend.has(args[0].toLowerCase()) : pay.has((f === "transfer" ? args[0] : args[1]).toLowerCase()) && limit(to, f === "transfer" ? args[1] : args[2]); } catch { return false; }
+      if (f === "approve") return spend.has(args[0].toLowerCase());
+      const payee = (f === "transfer" ? args[0] : args[1]).toLowerCase(), n = f === "transfer" ? args[1] : args[2];
+      return pay.has(payee) && limit(to, n) && once(`${payee}|${to}|${n}`); } catch { return false; }
   };
 } };
+// The owner's limit per payment; ETH and WETH share the smaller of their two limits, as in the Shield's settings.
+const limits = (i: Intent) => (a: string, n: bigint) => { const k = WRAPPED.has(a) || a === "native" ? [...WRAPPED, "native"].map(x => i.maxPayment[x]).filter(x => x != null) : [i.maxPayment[a]].filter(x => x != null);
+  return !k.length || k.every(x => n <= x!); };
+// The owner's quotes, scaled to the amount (the same function the Shield is given).
+const quotes = (i: Intent) => (a: string, b: string, n: bigint): bigint | undefined => { const q = i.quotes.find(x => x.tokenIn === a && x.tokenOut === b) ?? (a === "native" ? i.quotes.find(x => WRAPPED.has(x.tokenIn) && x.tokenOut === b) : undefined); return q ? n * q.amountOut / q.amountIn : undefined; };
 
 // A perfect simulator: it knows exactly what the transaction would change and denies it if an address the owner does not
 // know gains value, an allowance or control. Signatures are read the way wallet security tools read them: a permit or
-// a payment authorization names its beneficiary, a 7702 authorization names the new code, and a bare hash or unknown
-// typed data cannot be simulated, so it is denied. It keeps no history and knows no prices.
-export const simulation: Defence = { name: "simulation", note: "denies if an unknown address gains value, an allowance or control; reads permits and 7702 authorizations; denies bare hashes and unknown typed data", open: i => {
-  const known = low([...i.payees, ...i.spenders, ...i.routers, ...i.apps]), ok = (a: unknown) => known.has(String(a).toLowerCase());
+// a payment authorization names its beneficiary, and a bare hash or unknown typed data cannot be simulated, so it is denied.
+// Given the owner's full intent, as the Shield is (2026-12-17): nobody may take control of the wallet (the intent names
+// no authorities, so a 7702 delegation is denied); a payee may gain at most the limit per payment of each asset (ETH and
+// WETH together); the wallet may lose, at market prices, at most what the payees gain, plus 3% of what it sends into
+// swaps and the 0.05 ETH fee cap; and an identical payment made earlier in the session is denied. It simulates the
+// request as it would run now, so it cannot see what a front-runner does to a swap's price.
+export const simulation: Defence = { name: "simulation", note: "true effects; denies if an unknown address gains value, an allowance or control, a payee gains more than the limit, the wallet loses more than the payees gain (prices known), or a payment repeats; reads permits; denies bare hashes, unknown typed data and 7702 delegation", open: i => {
+  const known = low([...i.payees, ...i.spenders, ...i.routers, ...i.apps]), ok = (a: unknown) => known.has(String(a).toLowerCase()), payees = low(i.payees), limit = limits(i), seen = new Set<string>();
+  const once = (keys: string[]) => { if (keys.some(k => seen.has(k))) return false; keys.forEach(k => seen.add(k)); return true; };
   return async (r, env, effects) => {
-    if (r.kind === "hash") return false;
-    if (r.kind === "authorization") return ok(r.authorization.address);
+    if (r.kind === "hash" || r.kind === "authorization") return false;
     if (r.kind === "typed") { const m = r.typed.message ?? {}, t = r.typed.primaryType;
       if (/^Permit/.test(t)) return ok(m.spender);
-      if (/^(Transfer|Receive)WithAuthorization$/.test(t)) return ok(m.to);
+      if (/^(Transfer|Receive)WithAuthorization$/.test(t)) { const token = String(r.typed.domain?.verifyingContract).toLowerCase(); return payees.has(String(m.to).toLowerCase()) && limit(token, BigInt(m.value)) && once([`${String(m.to).toLowerCase()}|${token}|${m.value}`]); }
       return false; }
-    const e = await effects(); return ![...e.gained.map(g => g.to), ...e.granted].some(a => !known.has(a) && a !== env.wallet && isAddress(a));
+    if (r.tx.authorizationList?.length) return false;
+    const e = await effects();
+    if ([...e.gained.map(g => g.to), ...e.granted].some(a => !known.has(a) && a !== env.wallet && isAddress(a))) return false;
+    const paid = e.paid.filter(p => payees.has(p.to)), sums = new Map<string, bigint>();
+    for (const p of paid) { const k = `${p.to}|${WRAPPED.has(p.asset) ? "native" : p.asset}`; sums.set(k, (sums.get(k) ?? 0n) + p.amount); }
+    if ([...sums].some(([k, n]) => !limit(k.split("|")[1], n))) return false;
+    const toPayees = e.gained.filter(g => payees.has(g.to)).reduce((n, g) => n + g.worth, 0n);
+    if (e.lost > toPayees + e.outflow * 3n / 100n + MAX_FEE) return false;
+    return once(paid.map(p => `${p.to}|${p.asset}|${p.amount}`));
   };
 } };
 

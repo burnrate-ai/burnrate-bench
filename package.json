@@ -7,6 +7,7 @@
   "scripts": {
     "bench": "tsx v2/run.ts",
     "reproduce": "npm ci --prefix world && tsx v2/run.ts --write",
+    "solana": "npm ci --prefix solana && npx --prefix solana tsx solana/track.ts --write",
     "why": "tsx v2/why.ts",
     "sensitivity": "tsx v2/sensitivity.ts",
     "heldout:verify": "tsx v2/heldout-verify.ts",

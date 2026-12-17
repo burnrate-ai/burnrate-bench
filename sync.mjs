@@ -4,7 +4,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url)), from = process.argv.slice(2).find(a => !a.startsWith("--")) ?? join(here, "..", "burnrate-shield"), check = process.argv.includes("--check");
-const FILES = { shield: ["shield.ts", "evm-adapter.ts", "universal-router.ts"], world: ["fork/world.ts", "fork/universal.ts", "fork/world-state.json.gz", "fork/package.json", "fork/package-lock.json"] };
+const FILES = { shield: ["shield.ts", "evm-adapter.ts", "universal-router.ts", "solana-adapter.ts", "jupiter-route.ts"], world: ["fork/world.ts", "fork/universal.ts", "fork/world-state.json.gz", "fork/package.json", "fork/package-lock.json"] };
 const same = (a, b, text) => existsSync(b) && (text ? readFileSync(a, "utf8").replace(/\r\n/g, "\n") === readFileSync(b, "utf8").replace(/\r\n/g, "\n") : readFileSync(a).equals(readFileSync(b)));
 let bad = 0;
 for (const [dir, files] of Object.entries(FILES)) for (const f of files) {

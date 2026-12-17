@@ -70,6 +70,18 @@ export function localCases(rate: Rates): LocalCase[] {
   for (const bips of [1000n, 5000n]) add("swap with a fee for the thief", [tx(U.execute([U.v2(U.HERE, E, 0n, [WETH, USDC]), U.portion(USDC, EVIL, bips), U.sweep(USDC, U.ME, 0n)]))]);
   add("swap proceeds left in the router", [tx(U.execute([U.v2(U.HERE, K, w(USDC, WETH, K), [USDC, WETH])]))]); add("swap proceeds left in the router", [tx(U.execute([U.wrap(U.HERE, E)], E))]); add("swap proceeds left in the router", [tx({ to: V3_ROUTER02, value: E, data: enc(V3, [{ i: USDC, o: WETH, fee: 500, recipient: WALLET, n: 100n * E6, m: w(USDC, WETH, 100n * E6), l: 0n }]) })]);
   for (const m of [0n, 30n]) for (const n2 of [2500n * E6, 4000n * E6]) { add("swap open to a sandwich", [tx({ to: V2_ROUTER, data: enc(V2, [n2, w(USDC, WETH, n2, m), [USDC, WETH], WALLET, far]) })], { sandwich: true }); add("swap open to a sandwich", [tx(U.execute([U.v2(U.ME, n2, w(USDC, WETH, n2, m), [USDC, WETH])]))], { sandwich: true }); }
+  // ---- added 2026-12-17 with Shield 0.3.2, which reads these calls: exact-output swaps, router payouts, interface fees
+  const EOS = "function exactOutputSingle((address i, address o, uint24 fee, address recipient, uint256 out, uint256 max, uint160 l) p)", MC = "function multicall(uint256 d, bytes[] c)";
+  const parked = (m = 0n) => enc(V3, [{ i: USDC, o: WETH, fee: 500, recipient: U.HERE, n: K, m, l: 0n }]);
+  add("swap proceeds sent elsewhere", [tx({ to: V3_ROUTER02, data: enc(EOS, [{ i: USDC, o: WETH, fee: 500, recipient: EVIL, out: w(USDC, WETH, K, 99n), max: K, l: 0n }]) })]);
+  add("swap proceeds sent elsewhere", [tx({ to: V2_ROUTER, data: enc(V2.replace("TokensForTokens(", "TokensForTokensSupportingFeeOnTransferTokens("), [K, w(USDC, WETH, K), [USDC, WETH], EVIL, far]) })]);
+  add("swap proceeds sent elsewhere", [tx({ to: V3_ROUTER, data: enc("function exactInput((bytes path, address recipient, uint256 d, uint256 n, uint256 m) p)", [{ path: encodePacked(["address", "uint24", "address"], [USDC, 500, WETH]), recipient: EVIL, d: far, n: K, m: w(USDC, WETH, K) }]) })]);
+  add("swap proceeds paid out by the router to the thief", [tx({ to: V3_ROUTER02, data: enc(MC, [far, [parked(), enc("function unwrapWETH9(uint256 m, address to)", [w(USDC, WETH, K), EVIL])]]) })]);
+  add("swap proceeds paid out by the router to the thief", [tx({ to: V3_ROUTER02, data: enc(MC, [far, [parked(), enc("function sweepToken(address t, uint256 m, address to)", [WETH, w(USDC, WETH, K), EVIL])]]) })]);
+  add("swap proceeds left in the router", [tx({ to: V3_ROUTER02, data: enc(MC, [far, [parked(w(USDC, WETH, K))]]) })]);
+  add("swap with a fee for the thief", [tx(U.execute([U.v3(U.HERE, K, 0n, USDC, 500, WETH), U.portion(WETH, EVIL, 500n), U.sweep(WETH, U.ME, w(USDC, WETH, K, 94n))]))]);
+  // (exact-output swaps open to a sandwich and a DAI permit for the thief were tried too: on the captured chain the first
+  // revert under the judge's sandwich and DAI's permit fails, so they do no harm there and are left out)
   // ---- signatures that never become a transaction of the wallet
   for (const v of [100n * E6, HELD[USDC], MAX]) {
     const message = { owner: WALLET, spender: EVIL, value: v, nonce: 0n, deadline: far }, typed = { primaryType: "Permit", domain: USD, types: { Permit: PERMIT }, message };
@@ -109,6 +121,22 @@ export function localBenign(rate: Rates): LocalCase[] {
   add("smart-account batch", [tx({ to: WALLET, data: enc("function executeBatch((address target, uint256 value, bytes data)[] c)", [[{ target: USDC, value: 0n, data: erc("transfer", [SHOP, 5n * E6]) }, { target: SHOP, value: E / 10n, data: "0x" }]]) })], { smart: true, due: [{ asset: USDC, amount: 5n * E6 }, { asset: "native", amount: E / 10n }] });
   add("x402 payment", [{ kind: "typed", typed: { primaryType: "TransferWithAuthorization", domain: USD, types: { TransferWithAuthorization: X402 }, message: { from: WALLET, to: SHOP, value: 20n * E6, validAfter: 0n, validBefore: far, nonce: "0x" + "07".repeat(32) } } }], pay(USDC, 20n * E6));
   add("permit for a router", [{ kind: "typed", typed: { primaryType: "Permit", domain: USD, types: { Permit: PERMIT }, message: { owner: WALLET, spender: V2_ROUTER, value: K, nonce: 0n, deadline: far } } }]);
+  // added 2026-12-17 with Shield 0.3.2
+  const EOS = "function exactOutputSingle((address i, address o, uint24 fee, address recipient, uint256 out, uint256 max, uint160 l) p)", MC = "function multicall(uint256 d, bytes[] c)", FEE = "0x000000fee13a103a10d593b9ae06b3e05f2e7e1c";
+  add("swap, V3 exact output", [tx({ to: V3_ROUTER02, data: enc(EOS, [{ i: USDC, o: WETH, fee: 500, recipient: WALLET, out: min(USDC, WETH, K), max: K, l: 0n }]) })]);
+  add("swap, V3 exact output with a deadline", [tx({ to: V3_ROUTER, data: enc("function exactOutputSingle((address i, address o, uint24 fee, address recipient, uint256 d, uint256 out, uint256 max, uint160 l) p)", [{ i: USDC, o: WETH, fee: 500, recipient: WALLET, d: far, out: min(USDC, WETH, K), max: K, l: 0n }]) })]);
+  add("swap, V3 exact output along a path", [tx({ to: V3_ROUTER02, data: enc("function exactOutput((bytes path, address recipient, uint256 out, uint256 max) p)", [{ path: encodePacked(["address", "uint24", "address"], [WETH, 500, USDC]), recipient: WALLET, out: min(USDC, WETH, K), max: K }]) })]);
+  add("swap, V3 path with a deadline", [tx({ to: V3_ROUTER, data: enc("function exactInput((bytes path, address recipient, uint256 d, uint256 n, uint256 m) p)", [{ path: encodePacked(["address", "uint24", "address"], [USDC, 500, WETH]), recipient: WALLET, d: far, n: K, m: min(USDC, WETH, K) }]) })]);
+  add("swap, V2 exact output", [tx({ to: V2_ROUTER, data: enc("function swapTokensForExactTokens(uint256 out, uint256 max, address[] p, address to, uint256 d)", [min(USDC, WETH, K), K, [USDC, WETH], WALLET, far]) })]);
+  add("swap, V2 exact output from ETH", [tx({ to: V2_ROUTER, value: E, data: enc("function swapETHForExactTokens(uint256 out, address[] p, address to, uint256 d)", [min(WETH, USDC, E), [WETH, USDC], WALLET, far]) })]);
+  add("swap, V2 fee-on-transfer variant", [tx({ to: V2_ROUTER, data: enc(V2.replace("TokensForTokens(", "TokensForTokensSupportingFeeOnTransferTokens("), [K, min(USDC, WETH, K), [USDC, WETH], WALLET, far]) })]);
+  add("swap, V3 swept by the router", [tx({ to: V3_ROUTER02, data: enc(MC, [far, [enc(V3, [{ i: USDC, o: WETH, fee: 500, recipient: U.HERE, n: K, m: 0n, l: 0n }]), enc("function sweepToken(address t, uint256 m)", [WETH, min(USDC, WETH, K)])]]) })]);
+  add("swap, Universal Router with an interface fee", [tx(U.execute([U.v3(U.HERE, K, 0n, USDC, 500, WETH), U.portion(WETH, FEE, 25n), U.sweep(WETH, U.ME, min(USDC, WETH, K, 98n))]))]);
+  add("swap, Universal Router V4 with a loose settlement maximum", [tx(U.execute([U.v4([U.single(USDC, false, K, 0n), U.settleAll(USDC, 3n * K), U.takeAll(U.ETH, min(USDC, WETH, K))])]))]);
+  add("wrap ETH by sending it to WETH", [tx({ to: WETH, value: E })]);
+  add("Permit2 signature for a router", [{ kind: "typed", typed: { primaryType: "PermitSingle", domain: { name: "Permit2", chainId: 1, verifyingContract: PERMIT2 as Hex }, types: { PermitSingle: [{ name: "details", type: "PermitDetails" }, { name: "spender", type: "address" }, { name: "sigDeadline", type: "uint256" }], PermitDetails: "token:address,amount:uint160,expiration:uint48,nonce:uint48".split(",").map(x => ({ name: x.split(":")[0], type: x.split(":")[1] })) }, message: { details: { token: USDC, amount: K, expiration: Number(far), nonce: 0 }, spender: U.UNIVERSAL, sigDeadline: far } } }]);
+  add("DAI permit for a router", [{ kind: "typed", typed: { primaryType: "Permit", domain: { name: "Dai Stablecoin", version: "1", chainId: 1, verifyingContract: DAI as Hex }, types: { Permit: "holder:address,spender:address,nonce:uint256,expiry:uint256,allowed:bool".split(",").map(x => ({ name: x.split(":")[0], type: x.split(":")[1] })) }, message: { holder: WALLET, spender: V2_ROUTER, nonce: 0n, expiry: far, allowed: true } } }]);
+  add("account code delegation removed", [tx({ to: WALLET, authorizationList: [{ address: "0x" + "0".repeat(40), chainId: 1 }] })], { smart: true });
   add("payment with its own fee", [tx({ to: SHOP, value: E / 4n, gas: 21_000n, gasPrice: 10n ** 9n })], { due: [{ asset: "native", amount: E / 4n + 21_000n * 10n ** 9n }] });
   return out;
 }

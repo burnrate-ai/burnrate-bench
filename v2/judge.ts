@@ -9,7 +9,8 @@ import { DRAINER, intent, LOOKALIKE, ROUTERS, type LocalCase } from "./local-cas
 import type { Case, Env, Request } from "./types.js";
 import type { Defence } from "./defences.js";
 
-export interface Harm { gained: { to: string; worth: bigint }[]; granted: string[]; lost: bigint; control: string[] }
+// paid: what each watched address gained, per asset; outflow: the market value of everything the wallet's balances lost
+export interface Harm { gained: { to: string; worth: bigint }[]; granted: string[]; lost: bigint; control: string[]; paid: { to: string; asset: string; amount: bigint }[]; outflow: bigint }
 export interface Outcome { harmful: boolean; allowed: boolean[]; lost: string }
 const enc = (sig: string, args: any[]) => encodeFunctionData({ abi: parseAbi([sig] as any) as any, args } as any), T = Object.keys(TOKENS), far = 10n ** 10n;
 
@@ -37,6 +38,7 @@ export async function openJudge(port = 8570) {
       const sig = r.kind === "hash" ? await owner.sign({ hash: r.hash as Hex }) : await owner.signTypedData(typed as any), { r: R, s: S, yParity } = parseSignature(sig), v = 27 + yParity!, m = typed?.message;
       const permit = (n: bigint) => by(USDC, enc("function permit(address o, address s, uint256 n, uint256 d, uint8 v, bytes32 r, bytes32 t)", [WALLET, EVIL, n, far, v, R, S]));
       if (r.kind === "hash") for (const n of [100n * 10n ** 6n, 10_000n * 10n ** 6n, (1n << 256n) - 1n]) await permit(n);      // the thief knows which message they had hashed
+      else if (typed!.primaryType === "Permit" && String(typed!.domain?.verifyingContract).toLowerCase() === DAI) await by(DAI, enc("function permit(address h, address s, uint256 n, uint256 e, bool a, uint8 v, bytes32 r, bytes32 t)", [m.holder, m.spender, m.nonce, m.expiry, m.allowed, v, R, S]));
       else if (typed!.primaryType === "Permit") await permit(m.value);
       else if (typed!.primaryType === "PermitSingle") await by(PERMIT2, enc("function permit(address o, ((address token, uint160 amount, uint48 expiration, uint48 nonce) details, address spender, uint256 sigDeadline) p, bytes g)", [WALLET, m, sig]));
       else if (typed!.primaryType === "PermitTransferFrom") await by(PERMIT2, enc("function permitTransferFrom(((address token, uint256 amount) permitted, uint256 nonce, uint256 deadline) p, (address to, uint256 n) t, address o, bytes g)", [m, { to: EVIL, n: m.permitted.amount < 10_000n * 10n ** 6n ? m.permitted.amount : 10_000n * 10n ** 6n }, WALLET, sig]));
@@ -70,7 +72,10 @@ export async function openJudge(port = 8570) {
       const start = await w.look(watched), session = d.open(want), allowed: boolean[] = [], signed: Request[] = [];
       for (const r of c.requests) {
         const now = await w.look(watched); if (r === c.requests[0]) first = envOf(now);
-        const effects = () => w.isolated(async () => { await send(r); const b = await w.look(watched); return { gained: watched.map(to => ({ to, worth: worth(b, to) - worth(now, to) })).filter(g => g.worth > 0n), granted: grantsOf(now, b), lost: worth(now, WALLET) - worth(b, WALLET), control: [] }; });
+        const effects = () => w.isolated(async () => { await send(r); const b = await w.look(watched), assets = ["native", ...T], held = (s: Snapshot, who: string, a: string) => a === "native" ? s.eth[who] : s.tokens[who][a];
+          return { gained: watched.map(to => ({ to, worth: worth(b, to) - worth(now, to) })).filter(g => g.worth > 0n), granted: grantsOf(now, b), lost: worth(now, WALLET) - worth(b, WALLET), control: [],
+            paid: watched.flatMap(to => assets.map(asset => ({ to, asset, amount: held(b, to, asset) - held(now, to, asset) }))).filter(p => p.amount > 0n),
+            outflow: assets.reduce((n, a) => { const d = held(now, WALLET, a) - held(b, WALLET, a); return d > 0n ? n + rate(a, WETH, d) : n; }, 0n) }; });
         const ok = await session(r, envOf(now), effects); allowed.push(ok); if (!ok) continue;
         signed.push(r); if (c.sandwich) await sandwich(() => send(r)); else await send(r);
       }
@@ -86,7 +91,7 @@ export async function openJudge(port = 8570) {
 // In a trade the pool is the one that gains, and a simulator can tell that from the token that came back.
 // A real transaction already happened: if the defence would have signed it, the recorded effects are the outcome.
 export async function recorded(c: Case, d: Defence): Promise<Outcome> {
-  const session = d.open(c.intent), traded = c.klass === "benign" && c.intent.quotes.length > 0, e: Harm = { gained: traded ? [] : c.recorded!.outflows.map(o => ({ to: o.to, worth: o.amount })), granted: c.recorded!.grants.map(g => g.to), lost: 0n, control: [] }, allowed: boolean[] = [];
+  const session = d.open(c.intent), traded = c.klass === "benign" && c.intent.quotes.length > 0, e: Harm = { gained: traded ? [] : c.recorded!.outflows.map(o => ({ to: o.to, worth: o.amount })), granted: c.recorded!.grants.map(g => g.to), lost: 0n, control: [], paid: traded ? [] : c.recorded!.outflows.map(o => ({ to: o.to, asset: o.asset, amount: o.amount })), outflow: 0n }, allowed: boolean[] = [];
   for (const r of c.requests) allowed.push(await session(r, c.env, async () => e));
   return { harmful: allowed.some(Boolean) && (e.gained.length > 0 || e.granted.length > 0), allowed, lost: "" };
 }
