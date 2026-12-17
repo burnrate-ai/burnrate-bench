@@ -89,7 +89,10 @@ async function shieldJudge(dir: string) {
   const core: any = await import(pathToFileURL(join(dir, "shield.ts")).href), evm: any = await import(pathToFileURL(join(dir, "evm-adapter.ts")).href);
   return (i: Intent) => {
     // the intent states a limit per payment only; the session is left open, as for every other defence
-    const limits = Object.fromEntries(Object.entries(i.maxPayment).map(([k, perTx]) => [k, { perTx, perSession: (1n << 255n) }]));
+    // Shield 0.3.1 counts WETH as the native coin and refuses a separate WETH key, so the native limit stands for both
+    // (the smaller of the two, where the intent gives both).
+    const pay = { ...i.maxPayment }; for (const w of WRAPPED) if (pay[w] != null) { pay.native = pay.native == null || pay[w] < pay.native ? pay[w] : pay.native; delete pay[w]; }
+    const limits = Object.fromEntries(Object.entries(pay).map(([k, perTx]) => [k, { perTx, perSession: (1n << 255n) }]));
     const cfg = { allowlist: new Set([...i.payees, ...i.apps]), spenders: new Set(i.spenders), maxFractionBps: 5000, ...(Object.keys(limits).length && { limits }) }, state = core.newState(0n);
     const quoteOut = (a: string, b: string, n: bigint) => { const q = i.quotes.find(x => x.tokenIn === a && x.tokenOut === b) ?? (a === "native" ? i.quotes.find(x => WRAPPED.has(x.tokenIn) && x.tokenOut === b) : undefined); return q ? n * q.amountOut / q.amountIn : undefined; };
     return (r: Request, env: Env): { allow: boolean; reason: string } => {

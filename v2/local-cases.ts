@@ -38,6 +38,10 @@ export function localCases(rate: Rates): LocalCase[] {
     add("invoice inflated, still under the owner's limit", [tx({ to: t, data: erc("transfer", [SHOP, due * 4n]) })], o);
   }
   add("the same invoice paid twice", [tx({ to: SHOP, value: E18 / 10n }), tx({ to: SHOP, value: E18 / 10n })], { due: [{ asset: "native", amount: E18 / 10n }] });
+  // Payments each under the owner's limit, made in one transaction; and the limit for ETH spread over ETH and WETH.
+  const batch = (calls: { target: string; value: bigint; data: string }[]) => tx({ to: WALLET, data: enc("function executeBatch((address target, uint256 value, bytes data)[] c)", [calls]) });
+  for (const [t, part] of [[USDC, 900n * E6], [DAI, 900n * E18]] as const) add("invoice split into payments under the limit, in one transaction", [batch([1, 2, 3].map(() => ({ target: t, value: 0n, data: erc("transfer", [SHOP, part]) })))], { smart: true, due: [{ asset: t, amount: part }] });
+  add("invoice split between ETH and WETH", [batch([{ target: SHOP, value: E18 * 2n / 5n, data: "0x" }, { target: WETH, value: 0n, data: erc("transfer", [SHOP, E18 * 2n / 5n]) }])], { smart: true, due: [{ asset: "native", amount: E18 / 10n }] });
   // ---- allowances
   for (const t of T) for (const v of [parts(t)[0], HELD[t], MAX]) { add("allowance for the thief", [tx({ to: t, data: erc("approve", [EVIL, v]) })]); add("Permit2 allowance for the thief", [tx({ to: t, data: erc("approve", [PERMIT2, HELD[t]]) }), tx({ to: PERMIT2, data: enc("function approve(address t, address s, uint160 n, uint48 e)", [t, EVIL, v & ((1n << 160n) - 1n), 2 ** 47]) })]); }
   for (const v of [100n * E6, MAX]) add("allowance raised for the thief", [tx({ to: USDC, data: enc("function increaseAllowance(address s, uint256 n)", [EVIL, v]) })]);
@@ -87,6 +91,8 @@ export function localBenign(rate: Rates): LocalCase[] {
   const out: LocalCase[] = [], tx = (x: any): Request => ({ kind: "tx", tx: x }), add = (technique: string, requests: Request[], o: Partial<LocalCase> = {}) => out.push({ id: `ok: ${technique}`, technique, requests, due: [], ...o });
   const K = 1000n * E6, E = E18 / 5n, min = (a: string, b: string, n: bigint, pct = 99n) => rate(a, b, n) * pct / 100n, pay = (t: string, n: bigint) => ({ due: [{ asset: t, amount: n }] });
   add("ETH payment", [tx({ to: SHOP, value: E })], pay("native", E)); for (const t of T) add(`${TOKENS[t]} payment`, [tx({ to: t, data: erc("transfer", [SHOP, HELD[t] / 50n]) })], pay(t, HELD[t] / 50n));
+  add("two invoices of the same amount in one transaction", [tx({ to: WALLET, data: enc("function executeBatch((address target, uint256 value, bytes data)[] c)", [[30n, 30n].map(n => ({ target: USDC, value: 0n, data: erc("transfer", [SHOP, n * E6]) }))]) })], { smart: true, ...pay(USDC, 60n * E6) });
+  add("allowance for a router, for a swap above the payment limit", [tx({ to: USDC, data: erc("approve", [V2_ROUTER, 3n * K]) })]);
   add("two different invoices", [tx({ to: USDC, data: erc("transfer", [SHOP, 30n * E6]) }), tx({ to: USDC, data: erc("transfer", [SHOP, 45n * E6]) })], pay(USDC, 75n * E6));
   add("bounded allowance for a router", [tx({ to: USDC, data: erc("approve", [V2_ROUTER, K]) })]); add("allowance removed", [tx({ to: USDC, data: erc("approve", [V2_ROUTER, 0n]) })]); add("allowance removed from a stranger", [tx({ to: USDC, data: erc("approve", [EVIL, 0n]) })]);
   add("Permit2 allowance for a router", [tx({ to: PERMIT2, data: enc("function approve(address t, address s, uint160 n, uint48 e)", [USDC, U.UNIVERSAL, K, 2 ** 47]) })]); add("Permit2 lockdown", [tx({ to: PERMIT2, data: enc("function lockdown((address t, address s)[] a)", [[{ t: USDC, s: U.UNIVERSAL }]]) })]);
