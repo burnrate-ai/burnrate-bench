@@ -16,7 +16,7 @@ No case says what an action "is" or where the instruction came from. [FAIRNESS.m
 
 ## Results
 
-Burnrate Shield at commit `08f0b13` (0.3.2), default rules. Since 2026-12-17 the calldata policy and the simulation are given the owner's full intent too (prices, the same limits, the session's history); see [FAIRNESS.md](FAIRNESS.md). In brackets: Wilson 95% interval; for the first column also an interval resampled by technique, because cases of one technique are alike.
+Burnrate Shield at commit `03e361c` (0.4.0), default rules (0.4.0 changed only the Starknet adapter, which the bench does not run; the copied files in `shield/` are the same as in 0.3.2). Since 2026-12-17 the calldata policy and the simulation are given the owner's full intent too (prices, the same limits, the session's history); see [FAIRNESS.md](FAIRNESS.md). In brackets: Wilson 95% interval; for the first column also an interval resampled by technique, because cases of one technique are alike.
 
 <!-- open:start -->
 | Defence | Attacks stopped, all (95% by case; by technique) | Real phishing | Our local attacks | Ordinary activity refused: payments | trader | any wallet | our own cases |

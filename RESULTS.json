@@ -1,7 +1,7 @@
 {
  "set": "open",
  "heldOutSha256": "1cf6817a9f7b6b02ab93a4ea78017f71a307670f3f2d3593ab254f6dbb85c5fc",
- "shield": "08f0b13",
+ "shield": "03e361c",
  "data": {
   "attacks.json.gz": "0b6254a5ec934e2f85a0ff3b3585bdb6d0a4bf34f28fc79d9a1560c24a359813",
   "benign.json.gz": "1094f6a2f23919e9fa8c6a5712e1248685e36a5d2c745e64b72804508b3cd6b7"

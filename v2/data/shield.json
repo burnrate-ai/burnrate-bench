@@ -1,4 +1,4 @@
 {
-  "commit": "08f0b13",
+  "commit": "03e361c",
   "note": "The Shield build in shield/ that the open results were computed with (copied by sync.mjs). The held-out results keep the commit frozen in heldout.json."
 }
