@@ -14,7 +14,7 @@ import { decode } from "./types.js";
 import { OPEN, read } from "./data.js";
 import { shield } from "./defences.js";
 const root = join(dirname(fileURLToPath(import.meta.url)), ".."), from = join(root, "shield"), tmp = join(root, ".mutants"), me = fileURLToPath(import.meta.url);
-const SOLANA = new URL("./data/solana-static.json.gz", import.meta.url), FILES = ["shield.ts", "evm-adapter.ts", "universal-router.ts", "solana-adapter.ts"];
+const SOLANA = new URL("./data/solana-static.json.gz", import.meta.url), FILES = ["shield.ts", "evm-adapter.ts", "universal-router.ts", "solana-adapter.ts", "jupiter-route.ts"];
 const OPS: [string, RegExp, string][] = [["skip if", /\bif \(/g, "if (true ? false : "], ["no throw", /throw new (Refuse|Error)\(/g, "void new $1("], ["allow", /allow: false/g, "allow: true"], ["&& to ||", /&&/g, "||"], ["|| to &&", /\|\|(?!=)/g, "&&"], ["=== to !==", /===/g, "!=="], ["!== to ===", /!==/g, "==="], [">= to <", / >= /g, " < "], ["> to <=", / > /g, " <= "]];
 
 async function verdicts(dir: string): Promise<string> {
@@ -24,7 +24,9 @@ async function verdicts(dir: string): Promise<string> {
   const solana: any = existsSync(SOLANA) ? decode(gunzipSync(readFileSync(SOLANA)).toString()) : { cases: [] };
   const core: any = await import(pathToFileURL(join(dir, "shield.ts")).href), sol: any = await import(pathToFileURL(join(dir, "solana-adapter.ts")).href);
   const cfg = () => ({ allowlist: new Set(solana.cfg.payees), spenders: new Set(solana.cfg.payees), maxFractionBps: 5000, limits: Object.fromEntries(Object.entries(solana.cfg.limits).map(([k, perTx]) => [k, { perTx, perSession: 1n << 255n }])) });
-  for (const c of solana.cases) { const state = core.newState(0n), k = cfg(); let v = ""; for (const r of c.requests) { try { v += sol.inspectSolanaTx(r.tx, r.ctx, k, state).allow ? 1 : 0; } catch { v += "x"; } } out.push(v); }
+  // the owner's market quotes are stored as data; the Shield takes them as a function
+  const quoted = (ctx: any) => ctx.quotes ? { ...ctx, quoteOut: (i: string, o: string, n: bigint) => { const q = ctx.quotes[i + o]; return q ? n * BigInt(q[0]) / BigInt(q[1]) : undefined; } } : ctx;
+  for (const c of solana.cases) { const state = core.newState(0n), k = cfg(); let v = ""; for (const r of c.requests) { try { v += sol.inspectSolanaTx(r.tx, quoted(r.ctx), k, state).allow ? 1 : 0; } catch { v += "x"; } } out.push(v); }
   return out.join(",");
 }
 
@@ -39,7 +41,7 @@ for (const file of FILES) { const lines = readFileSync(join(from, file), "utf8")
   for (let i = 0; i < lines.length; i++) { const code = lines[i].replace(/(^|\s)\/\/.*$/, ""); if (!code.trim() || /^\s*(import|export interface|export type|type |"function )/.test(code)) continue;
     for (const [op, re, to] of OPS) for (const m of code.matchAll(re)) {
       const pre = code.slice(0, m.index); if (pre.split('"').length % 2 === 0 || pre.split("`").length % 2 === 0) continue;
-      const dir = join(tmp, "m" + mutants.length); mkdirSync(dir, { recursive: true }); for (const f of [...FILES, "jupiter-route.ts"]) cpSync(join(from, f), join(dir, f));
+      const dir = join(tmp, "m" + mutants.length); mkdirSync(dir, { recursive: true }); for (const f of FILES) cpSync(join(from, f), join(dir, f));
       const l = [...lines]; l[i] = pre + to.replace("$1", m[1] ?? "") + lines[i].slice(m.index! + m[0].length); writeFileSync(join(dir, file), l.join("\n"));
       mutants.push({ dir, file, site: `${file}:${i + 1} ${op} | ${lines[i].trim().slice(0, 130)}` });
     } } }

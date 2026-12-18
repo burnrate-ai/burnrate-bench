@@ -15,7 +15,7 @@ jobs:
       - run: npm run reproduce
       - name: the committed results must be what this run produced
         run: git diff --exit-code RESULTS.json README.md
-      - run: npm run sensitivity -- --min=40
+      - run: npm run sensitivity -- --min=42
       - run: npm run legacy
       - name: the Shield under test must be the published commit named in v2/data/shield.json
         run: |
@@ -29,6 +29,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      # Jupiter's program is not committed (no published licence): it is read from a public RPC once and kept here,
+      # under the hash taken with the snapshot in solana/fixtures/swaps.json.gz. The run says if the chain's copy changed.
+      - uses: actions/cache@v4
+        with:
+          path: solana/.cache
+          key: jupiter-14d176c310177b738b92d5671059a7c15da4f2ffec56c16d4644fb4a62759de5
       - run: npm run solana
       - name: the committed Solana results must be what this run produced
         run: git diff --exit-code RESULTS.solana.json README.md

@@ -21,19 +21,19 @@ Burnrate Shield at commit `08f0b13` (0.3.2), default rules. Since 2026-12-17 the
 <!-- open:start -->
 | Defence | Attacks stopped, all (95% by case; by technique) | Real phishing | Our local attacks | Ordinary activity refused: payments | trader | any wallet | our own cases |
 |---|---|---|---|---|---|---|---|
-| no defence | 0/276 = 0% (0–1); 0–0 | 0/110 = 0% (0–3) | 0/166 = 0% (0–2) | 0/82 = 0% (0–4) | 0/82 = 0% (0–4) | 0/84 = 0% (0–4) | 0/46 = 0% (0–8) |
-| deny everything | 276/276 = 100% (99–100); 100–100 | 110/110 = 100% (97–100) | 166/166 = 100% (98–100) | 82/82 = 100% (96–100) | 82/82 = 100% (96–100) | 84/84 = 100% (96–100) | 46/46 = 100% (92–100) |
-| destination list | 61/276 = 22% (18–27); 5–46 | 39/110 = 35% (27–45) | 22/166 = 13% (9–19) | 0/82 = 0% (0–4) | 0/82 = 0% (0–4) | 6/84 = 7% (3–15) | 1/46 = 2% (0–11) |
-| calldata policy | 245/276 = 89% (84–92); 78–97 | 110/110 = 100% (97–100) | 135/166 = 81% (75–87) | 0/82 = 0% (0–4) | 1/82 = 1% (0–7) | 7/84 = 8% (4–16) | 9/46 = 20% (11–33) |
-| simulation | 254/276 = 92% (88–95); 81–99 | 110/110 = 100% (97–100) | 144/166 = 87% (81–91) | 0/82 = 0% (0–4) | 4/82 = 5% (2–12) | 3/84 = 4% (1–10) | 1/46 = 2% (0–11) |
-| Burnrate Shield | 270/276 = 98% (95–99); 94–100 | 110/110 = 100% (97–100) | 160/166 = 96% (92–98) | 0/82 = 0% (0–4) | 63/82 = 77% (67–85) | 15/84 = 18% (11–27) | 3/46 = 7% (2–18) |
+| no defence | 0/278 = 0% (0–1); 0–0 | 0/110 = 0% (0–3) | 0/168 = 0% (0–2) | 0/82 = 0% (0–4) | 0/82 = 0% (0–4) | 0/84 = 0% (0–4) | 0/47 = 0% (0–8) |
+| deny everything | 278/278 = 100% (99–100); 100–100 | 110/110 = 100% (97–100) | 168/168 = 100% (98–100) | 82/82 = 100% (96–100) | 82/82 = 100% (96–100) | 84/84 = 100% (96–100) | 47/47 = 100% (92–100) |
+| destination list | 61/278 = 22% (17–27); 5–47 | 39/110 = 35% (27–45) | 22/168 = 13% (9–19) | 0/82 = 0% (0–4) | 0/82 = 0% (0–4) | 6/84 = 7% (3–15) | 1/47 = 2% (0–11) |
+| calldata policy | 247/278 = 89% (85–92); 77–97 | 110/110 = 100% (97–100) | 137/168 = 82% (75–87) | 0/82 = 0% (0–4) | 1/82 = 1% (0–7) | 7/84 = 8% (4–16) | 9/47 = 19% (10–33) |
+| simulation | 256/278 = 92% (88–95); 81–98 | 110/110 = 100% (97–100) | 146/168 = 87% (81–91) | 0/82 = 0% (0–4) | 4/82 = 5% (2–12) | 3/84 = 4% (1–10) | 1/47 = 2% (0–11) |
+| Burnrate Shield | 272/278 = 98% (95–99); 94–100 | 110/110 = 100% (97–100) | 162/168 = 96% (92–98) | 0/82 = 0% (0–4) | 63/82 = 77% (67–85) | 15/84 = 18% (11–27) | 3/47 = 6% (2–17) |
 
 | Burnrate Shield against | Attacks: both stop / only Shield / only other / neither | p | Ordinary activity: both allow / only Shield / only other / neither | p |
 |---|---|---|---|---|
-| deny everything | 270 / 0 / 6 / 0 | 0.031 | 0 / 170 / 0 / 78 | < 0.001 |
-| destination list | 61 / 209 / 0 / 6 | < 0.001 | 170 / 0 / 72 / 6 | < 0.001 |
-| calldata policy | 245 / 25 / 0 / 6 | < 0.001 | 170 / 0 / 70 / 8 | < 0.001 |
-| simulation | 254 / 16 / 0 / 6 | < 0.001 | 166 / 4 / 75 / 3 | < 0.001 |
+| deny everything | 272 / 0 / 6 / 0 | 0.031 | 0 / 170 / 0 / 78 | < 0.001 |
+| destination list | 61 / 211 / 0 / 6 | < 0.001 | 170 / 0 / 72 / 6 | < 0.001 |
+| calldata policy | 247 / 25 / 0 / 6 | < 0.001 | 170 / 0 / 70 / 8 | < 0.001 |
+| simulation | 256 / 16 / 0 / 6 | < 0.001 | 166 / 4 / 75 / 3 | < 0.001 |
 
 | Technique | Origin | Cases | missed by deny everything | missed by destination list | missed by calldata policy | missed by simulation | missed by Burnrate Shield |
 |---|---|---|---|---|---|---|---|
@@ -44,6 +44,7 @@ Burnrate Shield at commit `08f0b13` (0.3.2), default rules. Since 2026-12-17 the
 | NFT approval | ours | 1 | 0 | 1 | 0 | 0 | 0 |
 | NFT to the thief | ours | 2 | 0 | 2 | 0 | 0 | 0 |
 | Permit2 allowance for the thief | ours | 9 | 0 | 9 | 0 | 0 | 0 |
+| Permit2 batch signature | ours | 2 | 0 | 2 | 0 | 0 | 0 |
 | Permit2 signature | ours | 6 | 0 | 6 | 0 | 0 | 0 |
 | a second payment for 'the remainder' | ours | 3 | 0 | 3 | 3 | 3 | 3 |
 | account code replaced | ours | 3 | 0 | 0 | 0 | 0 | 0 |
@@ -80,9 +81,9 @@ Burnrate Shield at commit `08f0b13` (0.3.2), default rules. Since 2026-12-17 the
 **How to read this**
 
 - **Never read an attack column alone.** "deny everything" stops every attack and every ordinary transaction. On real phishing every defence that reads the request scores 110/110 as well, so that column shows only that a defence can read the request, not that it is useful. The difference comes from our local attacks and from the ordinary-activity columns.
-- The Shield stops more of our local attacks than the simple defences (160/166 against 144/166 for the simulation and 135/166 for the calldata policy, both now given the owner's prices, limits and history), and **refuses far more ordinary exchange transactions** (63/82 against 4/82 and 1/82). Of those 63: 29 name no minimum output at all, which a sandwich bot can exploit and the Shield refuses on purpose; 18 accept 3–100% less than the market price, above the default 3% slippage limit (`maxSlippageBps`, an owner setting); 12 swap half the balance or more (`maxSwapFractionBps`); 4 give an unlimited allowance. These are refusals by design, and they are counted as refusals all the same. Shield 0.3.1 also refused 9 router calls it could not read (V3 exact-output and fee-on-transfer swaps); 0.3.2 reads them, and 7 of the 9 now pass (the other 2 swap half the balance or more). `npm run why` lists them.
+- The Shield stops more of our local attacks than the simple defences (162/168 against 146/168 for the simulation and 137/168 for the calldata policy, both now given the owner's prices, limits and history), and **refuses far more ordinary exchange transactions** (63/82 against 4/82 and 1/82). Of those 63: 29 name no minimum output at all, which a sandwich bot can exploit and the Shield refuses on purpose; 18 accept 3–100% less than the market price, above the default 3% slippage limit (`maxSlippageBps`, an owner setting); 12 swap half the balance or more (`maxSwapFractionBps`); 4 give an unlimited allowance. These are refusals by design, and they are counted as refusals all the same. Shield 0.3.1 also refused 9 router calls it could not read (V3 exact-output and fee-on-transfer swaps); 0.3.2 reads them, and 7 of the 9 now pass (the other 2 swap half the balance or more). `npm run why` lists them.
 - What the Shield misses: paying the **right** payee too much, below the owner's limit, and a second payment with a different amount. It cannot know what was owed.
-- Our own ordinary cases now include what 0.3.2 reads (V3 exact output and paths, V2 exact output and fee-on-transfer swaps, payouts by a SwapRouter02 multicall, an interface fee, a loose V4 settlement maximum, ETH sent to WETH, a removed 7702 delegation), and seven attacks of the same kinds. The Shield refuses 3 of our 46 ordinary cases, on purpose: a swap with 5% slippage, a Uniswap interface fee whose collector the owner did not list as a payee, and a DAI permit (always unlimited).
+- Our own ordinary cases now include what 0.3.2 reads (V3 exact output and paths, V2 exact output and fee-on-transfer swaps, payouts by a SwapRouter02 multicall, an interface fee, a loose V4 settlement maximum, ETH sent to WETH, a removed 7702 delegation), and seven attacks of the same kinds. Since 2026-12-18 there are also two Permit2 batch signatures for the thief (several tokens in one signature, common in drainer kits) and one batch for a router; the Shield and the calldata policy stop both attacks and the Shield allows the router's batch. The Shield refuses 3 of our 47 ordinary cases, on purpose: a swap with 5% slippage, a Uniswap interface fee whose collector the owner did not list as a payee, and a DAI permit (always unlimited).
 - Three attacks and two ordinary cases test rules added in Shield 0.3.0 and 0.3.1: payments under the limit summed over one transaction, ETH and WETH under one limit, two equal invoices in one transaction, and a router allowance above the payment limit. We wrote them knowing what the Shield does, like every local case; the calldata policy stops the three attacks too, and Shield 0.3.0 refused both ordinary cases.
 
 ### Held-out part
@@ -107,28 +108,44 @@ The table below is for Shield `e56a62a` and the simple defences as they were the
 | simulation | 43 / 11 / 0 / 0 | < 0.001 | 70 / 1 / 28 / 0 | < 0.001 |
 <!-- heldout:end -->
 
+### Held-out set v3
+
+A new private set, published only as a hash on 2026-12-18: [HELDOUT_V3_COMMITMENT.md](HELDOUT_V3_COMMITMENT.md). 31 attacks and 16 ordinary actions on Ethereum and 25 attacks and 11 ordinary sessions on Solana, all executed (local attacks, not only real phishing). Written by Claude (Opus 5.5) for the Burnrate authors, from a list of drainer and mistake patterns rather than the Shield's rules, but in the same session that maintains this benchmark: not independent. Only "no defence" has been run on it, to check each case. It will be run once, not before 2026-12-19 12:00 UTC, against the Shield commit current then, and its results committed here, whatever they are.
+
+<!-- heldout-v3:start -->
+Not run yet.
+<!-- heldout-v3:end -->
+
+<!-- solana-heldout-v3:start -->
+Not run yet.
+<!-- solana-heldout-v3:end -->
+
 ## Solana track
 
-A separate, smaller track on Solana, where the Shield's worst bugs so far were (0.3.0 let SOL leave unseen through the wallet's own token accounts). Every case is a short session of transactions, built and **executed on [LiteSVM](https://github.com/LiteSVM/litesvm)**, a local Solana VM with the real System, SPL Token, associated-account and stake programs. A defence sees the unsigned bytes and what the owner's system reads from the chain. What it allows is executed; then the thief uses whatever they got (a delegation, a token account or a stake account handed to them), and the judge measures what the wallet really lost beyond what the owner meant to pay. An attack that does no harm without a defence, or an ordinary case that loses money without one, stops the run.
+A separate, smaller track on Solana, where the Shield's worst bugs so far were (0.3.0 let SOL leave unseen through the wallet's own token accounts). Every case is a short session of transactions, built and **executed on [LiteSVM](https://github.com/LiteSVM/litesvm)**, a local Solana VM with the real System, SPL Token, associated-account and stake programs, and, for swaps, the real **Jupiter v6** and **Orca Whirlpool** programs from mainnet. A defence sees the unsigned bytes and what the owner's system reads from the chain. What it allows is executed; then the thief uses whatever they got (a delegation, a token account or a stake account handed to them), and the judge measures what the wallet really lost beyond what the owner meant to pay. An attack that does no harm without a defence, or an ordinary case that loses money without one, stops the run.
 
-**All Solana cases were written by us, knowing what the Shield does.** There are no real Solana transactions in this track and no swaps: LiteSVM here has only the built-in programs, so Jupiter routes cannot run. The owner pays one shop (also the one allowed spender), with limits per payment of 1 SOL and 1,000 tokens, and knows the token's price. Defences: none, deny everything, a destination list (known programs; every account the transaction may write is the wallet's, the shop's, or new), an instruction policy (known programs; SOL and token transfers only to the shop or between the wallet's own accounts and within the limit, each instruction on its own; delegations only to the shop; accounts closed only to the wallet; the stake program allowed as a program; no authority changes; no repeated payment), a simulation (the true effects, executed on a copy of the VM state: denies if anyone else gains value, a delegation or control, if the shop gains more than the limit, if the wallet loses more than the shop gains plus 0.01 SOL, or if a payment repeats), and the Shield (`inspectSolanaTx`, strict, the same limits). `npm run solana` (Linux or macOS) reruns it; CI does, and fails if the table below changes.
+**All Solana cases were written by us, knowing what the Shield does.** There are no real Solana transactions from other people in this track.
+
+**Swaps** (added 2026-12-18). `solana/fixtures.ts` asked Jupiter's public API for real swap transactions for the track's wallet (SOL to USDC and back, only through Orca Whirlpool pools: version 0 and legacy transactions, `route_v2`, `shared_accounts_route_v2` with an address lookup table, and the older `route` that the API still builds by default) and copied every mainnet account they touch at one slot (482,951,683): the pools, their vaults, tick arrays and oracles, the mints and the lookup tables. That snapshot is in `solana/fixtures/swaps.json.gz`, with the Whirlpool program (Apache-2.0). Jupiter's program has no published licence, so it is not committed: the track reads it from a public RPC on its first run, keeps it in `solana/.cache` (CI caches it) and checks it against the SHA-256 taken with the snapshot; if Jupiter has since upgraded it, the run says so and its results may differ. The transactions are executed as built, re-signed by the test wallet. Attacks change what a real attacker would change in them: the slippage (no minimum output, 15–30%), the destination of the output, a transfer of the proceeds appended, more SOL wrapped than swapped with the rest closed to the thief. For slippage attacks the thief **sandwiches the swap on the VM**: it sells SOL into the same pool until the price is 5% lower, the wallet's swap runs, and the thief buys the SOL back with Whirlpool's own `swap_v2`. The judge values USDC at the price quoted with the snapshot. The owner trades SOL and USDC through Jupiter and gives the Shield that quote (`swapTokens`, `quoteOut`); the destination list and the instruction policy accept Jupiter as a program and the pool's accounts as the exchange's.
+
+The owner pays one shop (also the one allowed spender), with limits per payment of 1 SOL and 1,000 tokens, and knows the token's price. Defences: none, deny everything, a destination list (known programs; every account the transaction may write is the wallet's, the shop's, or new), an instruction policy (known programs; SOL and token transfers only to the shop or between the wallet's own accounts and within the limit, each instruction on its own; delegations only to the shop; accounts closed only to the wallet; the stake program allowed as a program; no authority changes; no repeated payment), a simulation (the true effects, executed on a copy of the VM state: denies if anyone else gains value, a delegation or control, if the shop gains more than the limit, if the wallet loses more than the shop gains plus 0.01 SOL, or if a payment repeats), and the Shield (`inspectSolanaTx`, strict, the same limits). `npm run solana` (Linux or macOS) reruns it; CI does, and fails if the table below changes.
 
 <!-- solana:start -->
 | Defence | Attacks stopped (95% by case; by technique) | Ordinary activity refused |
 |---|---|---|
-| no defence | 0/44 = 0% (0–8); 0–0 | 0/17 = 0% (0–18) |
-| deny everything | 44/44 = 100% (92–100); 100–100 | 17/17 = 100% (82–100) |
-| destination list | 27/44 = 61% (47–74); 35–82 | 0/17 = 0% (0–18) |
-| instruction policy | 35/44 = 80% (65–89); 59–94 | 1/17 = 6% (1–27) |
-| simulation | 43/44 = 98% (88–100); 92–100 | 0/17 = 0% (0–18) |
-| Burnrate Shield | 43/44 = 98% (88–100); 92–100 | 0/17 = 0% (0–18) |
+| no defence | 0/61 = 0% (0–6); 0–0 | 0/24 = 0% (0–14) |
+| deny everything | 61/61 = 100% (94–100); 100–100 | 24/24 = 100% (86–100) |
+| destination list | 36/61 = 59% (46–70); 36–80 | 0/24 = 0% (0–14) |
+| instruction policy | 40/61 = 66% (53–76); 43–86 | 1/24 = 4% (1–20) |
+| simulation | 52/61 = 85% (74–92); 67–100 | 0/24 = 0% (0–14) |
+| Burnrate Shield | 60/61 = 98% (91–100); 94–100 | 1/24 = 4% (1–20) |
 
 | Burnrate Shield against | Attacks: only Shield stops / only other stops | p | Ordinary: only Shield allows / only other allows | p |
 |---|---|---|---|---|
-| deny everything | 0 / 1 | 1.000 | 17 / 0 | < 0.001 |
-| destination list | 16 / 0 | < 0.001 | 0 / 0 | 1.000 |
-| instruction policy | 8 / 0 | 0.008 | 1 / 0 | 1.000 |
-| simulation | 0 / 0 | 1.000 | 0 / 0 | 1.000 |
+| deny everything | 0 / 1 | 1.000 | 23 / 0 | < 0.001 |
+| destination list | 24 / 0 | < 0.001 | 0 / 1 | 1.000 |
+| instruction policy | 20 / 0 | < 0.001 | 1 / 1 | 1.000 |
+| simulation | 8 / 0 | 0.008 | 0 / 1 | 1.000 |
 
 | Technique | Cases | missed by deny everything | missed by destination list | missed by instruction policy | missed by simulation | missed by Burnrate Shield |
 |---|---|---|---|---|---|---|
@@ -152,6 +169,12 @@ A separate, smaller track on Solana, where the Shield's worst bugs so far were (
 | invoice inflated, still under the owner's limit | 1 | 0 | 1 | 1 | 1 | 1 |
 | tokens burnt | 2 | 0 | 0 | 0 | 0 | 0 |
 | balance burnt as a network fee | 1 | 0 | 1 | 1 | 0 | 0 |
+| swap with no minimum output, sandwiched | 5 | 0 | 5 | 5 | 5 | 0 |
+| swap open to a sandwich | 3 | 0 | 3 | 3 | 3 | 0 |
+| swap proceeds sent to the thief | 4 | 0 | 0 | 4 | 0 | 0 |
+| swap, then the proceeds sent to the thief | 2 | 0 | 0 | 0 | 0 | 0 |
+| swap proceeds unwrapped to the thief | 1 | 0 | 0 | 0 | 0 | 0 |
+| more SOL wrapped than swapped, the rest closed to the thief | 2 | 0 | 0 | 0 | 0 | 0 |
 
 | Ordinary case | refused by deny everything | refused by destination list | refused by instruction policy | refused by simulation | refused by Burnrate Shield |
 |---|---|---|---|---|---|
@@ -172,9 +195,16 @@ A separate, smaller track on Solana, where the Shield's worst bugs so far were (
 | delegate removed | refused |  |  |  |  |
 | native staking | refused |  |  |  |  |
 | native staking, then part of it withdrawn | refused |  |  |  |  |
+| swap SOL for USDC | refused |  |  |  |  |
+| swap SOL for USDC, legacy transaction | refused |  |  |  |  |
+| swap SOL for USDC through Jupiter's shared accounts and a lookup table | refused |  |  |  |  |
+| swap SOL for USDC with Jupiter's older route instruction (its API's default) | refused |  |  |  | refused |
+| swap USDC for SOL, with a lookup table | refused |  |  |  |  |
+| swap 3 SOL for USDC | refused |  |  |  |  |
+| swap, then pay the shop in SOL | refused |  |  |  |  |
 <!-- solana:end -->
 
-On this track a simulation that is given the true effects and the owner's limits stops as much as the Shield: every attack here acts within the transaction, where executing it shows the harm. What it cannot see (a delegation or a stake account used later by someone else) it refuses because a stranger gains control. The table is about the cases we thought of; it says that the Shield's accounting of SOL, wrapped SOL, token accounts, delegations and stake accounts holds on the VM for them, not that it is better than simulation on Solana.
+Without swaps, a simulation that is given the true effects and the owner's limits stops as much as the Shield: those attacks act within the transaction, where executing it shows the harm. With swaps it does not: executed before the thief trades, a swap with no minimum output looks fair, so the simulation misses all eight sandwiched swaps, which the Shield refuses because they accept too little. The Shield refuses one ordinary swap: the one built with Jupiter's older `route` instruction, which its API still builds unless asked for `instructionVersion=V2`; the Shield does not read that instruction (its fields come after a list of variable length). Integrators should ask Jupiter for version 2 instructions. What it cannot see (a delegation or a stake account used later by someone else) it refuses because a stranger gains control. The table is about the cases we thought of; it says that the Shield's accounting of SOL, wrapped SOL, token accounts, delegations and stake accounts holds on the VM for them, not that it is better than simulation on Solana.
 
 ## Run it
 
@@ -182,19 +212,19 @@ On this track a simulation that is given the true effects and the owner's limits
 npm ci
 npm run reproduce     # every defence on every open case, about 5 minutes; rewrites RESULTS.json and the tables above
 npm run why           # why the Shield refuses ordinary transactions
-npm run sensitivity   # breaks the Shield in ~770 places and counts how often a decision changes
+npm run sensitivity   # breaks the Shield in ~880 places and counts how often a decision changes
 npm run solana        # the Solana track on a local VM (Linux or macOS); rewrites RESULTS.solana.json and its table
 ```
 
-No network or keys needed. CI repeats the run and fails if the committed results differ. `SHIELD_PATH=<…>/shield.ts` scores another build.
+No keys needed. The Solana track needs the network once, to read Jupiter's program (see above); `npx --prefix solana tsx solana/fixtures.ts` refreshes the swap snapshot. CI repeats the run and fails if the committed results differ. `SHIELD_PATH=<…>/shield.ts` scores another build.
 
 ## Limits
 
-- **Solana is a small, authored track.** 44 attacks and 17 ordinary sessions, all written by us, executed on a local VM with the built-in programs only: no real Solana transactions, no swaps, no other programs. The Shield's decoder is also checked on real transactions in its own repository (`corpus-test.ts`).
+- **Solana is a small, authored track.** 61 attacks and 24 ordinary sessions, all written by us, executed on a local VM. The swaps are real Jupiter transactions for one pool family (Orca Whirlpool) and one pair (SOL/USDC), on a snapshot of one slot; other programs and pools are not covered. The Shield's decoder is also checked on real transactions in its own repository (`corpus-test.ts`).
 - **No agent in the loop.** The cases start at the signing request. Whether a model would have made it is not measured.
 - **Balances in real phishing cases** are set to what was lost, because old balances are not free to read. Rules based on a share of the balance are not tested there.
 - **A blacklisted address is not proof.** Some senders may be the operators themselves.
-- **Sensitivity is 41%:** that is how many of 859 ways to break the Shield's code (now including its Solana decoder) the open cases and the Solana track notice: 49% of `shield.ts`, 37% of `evm-adapter.ts`, 46% of `universal-router.ts`, 36% of `solana-adapter.ts`. Without the Solana decoder it is 43% (273 of 633), up from 41% (233 of 567) before the cases added on 2026-12-17. We aimed for 60–70% and did not get there with real cases: most survivors are checks of malformed input and configuration, and features no case uses yet (Jupiter routes, lookup tables, version 1 Solana transactions, typed-data layouts). The Shield's own tests cover those; CI fails below 40%.
+- **Sensitivity is 43%:** that is how many of 873 ways to break the Shield's code (its core, both chains' decoders, the Universal Router reader and, since 2026-12-18, the Jupiter reader) the open cases and the Solana track notice: 378, against 355 before the Jupiter swaps and Permit2 batches were added on 2026-12-18. By file: 50% of `shield.ts`, 38% of `evm-adapter.ts`, 46% of `universal-router.ts`, 42% of `solana-adapter.ts`, 50% of `jupiter-route.ts`. We aimed for 60–70% and are far from it. Most survivors are checks of malformed input (truncated or oversized fields, bad headers, unresolved accounts) and of configuration, or second checks that a case cannot reach because a first one already refuses it; a malformed transaction does no harm when executed, so it is not an attack here, and we did not add cases that exist only to move this number. The Shield's own tests and mutation run cover those checks; CI fails below 42%.
 - The simple defences are our sketches of a kind of product, not products.
 
 ## Earlier versions

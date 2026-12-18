@@ -1,0 +1,12 @@
+{
+  "sha256": "1f7d77cf398ef886d37c7c828458c673e82fbd7ec12e8ef2bcd01de8a14581ba",
+  "sha256Of": "the two lines 'evm-cases.mjs <sha256>\\nsolana-cases.mjs <sha256>\\n'",
+  "files": {
+    "evm-cases.mjs": "d44a667d79055163b1001d3f4e87d8e8c18f7e20e182d11aec64713aa9fcc28b",
+    "solana-cases.mjs": "572614646a8f29343e55878f90a3e934b8ba9975bda9b6ab82e6626dd770692f"
+  },
+  "counts": { "evm": { "attacks": 31, "ordinary": 16 }, "solana": { "attacks": 25, "ordinary": 11 } },
+  "written": "2026-12-18",
+  "notBefore": "2026-12-19T12:00:00Z",
+  "shield": "the Shield commit in v2/data/shield.json at the time of the run, recorded with the results"
+}

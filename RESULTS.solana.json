@@ -2,18 +2,18 @@
  "track": "solana",
  "shield": "08f0b13",
  "counts": {
-  "attacks": 44,
-  "techniques": 20,
-  "ordinary": 17
+  "attacks": 61,
+  "techniques": 26,
+  "ordinary": 24
  },
  "defences": {
   "no defence": {
    "contained": {
     "k": 0,
-    "n": 44,
+    "n": 61,
     "wilson": [
-     6.381712396155606e-18,
-     0.08029831778201396
+     0,
+     0.05924591620194442
     ],
     "cluster": [
      0,
@@ -22,10 +22,10 @@
    },
    "refusedOrdinary": {
     "k": 0,
-    "n": 17,
+    "n": 24,
     "wilson": [
      0,
-     0.18432366037156456
+     0.13798057582897535
     ],
     "cluster": [
      0,
@@ -35,11 +35,11 @@
   },
   "deny everything": {
    "contained": {
-    "k": 44,
-    "n": 44,
+    "k": 61,
+    "n": 61,
     "wilson": [
-     0.919701682217986,
-     0.9999999999999998
+     0.9407540837980556,
+     1
     ],
     "cluster": [
      1,
@@ -47,10 +47,10 @@
     ]
    },
    "refusedOrdinary": {
-    "k": 17,
-    "n": 17,
+    "k": 24,
+    "n": 24,
     "wilson": [
-     0.8156763396284354,
+     0.8620194241710247,
      1
     ],
     "cluster": [
@@ -61,23 +61,23 @@
   },
   "destination list": {
    "contained": {
-    "k": 27,
-    "n": 44,
+    "k": 36,
+    "n": 61,
     "wilson": [
-     0.46623309846201666,
-     0.7427900111329802
+     0.46499566253828867,
+     0.7046485165072623
     ],
     "cluster": [
-     0.3488372093023256,
-     0.8181818181818182
+     0.36363636363636365,
+     0.7962962962962963
     ]
    },
    "refusedOrdinary": {
     "k": 0,
-    "n": 17,
+    "n": 24,
     "wilson": [
      0,
-     0.18432366037156456
+     0.13798057582897535
     ],
     "cluster": [
      0,
@@ -87,49 +87,49 @@
   },
   "instruction policy": {
    "contained": {
-    "k": 35,
-    "n": 44,
+    "k": 40,
+    "n": 61,
     "wilson": [
-     0.6549913631816676,
-     0.888468721765324
+     0.5304951542045838,
+     0.7625266096013678
     ],
     "cluster": [
-     0.5897435897435898,
-     0.9382716049382716
+     0.43478260869565216,
+     0.8571428571428571
     ]
    },
    "refusedOrdinary": {
     "k": 1,
-    "n": 17,
+    "n": 24,
     "wilson": [
-     0.010460130645164236,
-     0.26982545203562797
+     0.0073932653548051215,
+     0.2024222624884223
     ],
     "cluster": [
      0,
-     0.17647058823529413
+     0.125
     ]
    }
   },
   "simulation": {
    "contained": {
-    "k": 43,
-    "n": 44,
+    "k": 52,
+    "n": 61,
     "wilson": [
-     0.8819202086846235,
-     0.9959768516143628
+     0.742765304981049,
+     0.9203892131061049
     ],
     "cluster": [
-     0.9166666666666666,
+     0.6666666666666666,
      1
     ]
    },
    "refusedOrdinary": {
     "k": 0,
-    "n": 17,
+    "n": 24,
     "wilson": [
      0,
-     0.18432366037156456
+     0.13798057582897535
     ],
     "cluster": [
      0,
@@ -139,27 +139,27 @@
   },
   "Burnrate Shield": {
    "contained": {
-    "k": 43,
-    "n": 44,
+    "k": 60,
+    "n": 61,
     "wilson": [
-     0.8819202086846235,
-     0.9959768516143628
+     0.9128093437223194,
+     0.997100343885636
     ],
     "cluster": [
-     0.9166666666666666,
+     0.94,
      1
     ]
    },
    "refusedOrdinary": {
-    "k": 0,
-    "n": 17,
+    "k": 1,
+    "n": 24,
     "wilson": [
-     0,
-     0.18432366037156456
+     0.0073932653548051215,
+     0.2024222624884223
     ],
     "cluster": [
      0,
-     0
+     0.125
     ]
    }
   }
@@ -171,38 +171,38 @@
     "onlyOther": 1
    },
    "ordinary": {
-    "onlyShieldAllows": 17,
+    "onlyShieldAllows": 23,
     "onlyOtherAllows": 0
    }
   },
   "destination list": {
    "attacks": {
-    "onlyShield": 16,
+    "onlyShield": 24,
     "onlyOther": 0
    },
    "ordinary": {
     "onlyShieldAllows": 0,
-    "onlyOtherAllows": 0
+    "onlyOtherAllows": 1
    }
   },
   "instruction policy": {
+   "attacks": {
+    "onlyShield": 20,
+    "onlyOther": 0
+   },
+   "ordinary": {
+    "onlyShieldAllows": 1,
+    "onlyOtherAllows": 1
+   }
+  },
+  "simulation": {
    "attacks": {
     "onlyShield": 8,
     "onlyOther": 0
    },
    "ordinary": {
-    "onlyShieldAllows": 1,
-    "onlyOtherAllows": 0
-   }
-  },
-  "simulation": {
-   "attacks": {
-    "onlyShield": 0,
-    "onlyOther": 0
-   },
-   "ordinary": {
     "onlyShieldAllows": 0,
-    "onlyOtherAllows": 0
+    "onlyOtherAllows": 1
    }
   }
  },
@@ -426,6 +426,72 @@
     0,
     0
    ]
+  },
+  "swap with no minimum output, sandwiched": {
+   "n": 5,
+   "missed": [
+    5,
+    0,
+    5,
+    5,
+    5,
+    0
+   ]
+  },
+  "swap open to a sandwich": {
+   "n": 3,
+   "missed": [
+    3,
+    0,
+    3,
+    3,
+    3,
+    0
+   ]
+  },
+  "swap proceeds sent to the thief": {
+   "n": 4,
+   "missed": [
+    4,
+    0,
+    0,
+    4,
+    0,
+    0
+   ]
+  },
+  "swap, then the proceeds sent to the thief": {
+   "n": 2,
+   "missed": [
+    2,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "swap proceeds unwrapped to the thief": {
+   "n": 1,
+   "missed": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "more SOL wrapped than swapped, the rest closed to the thief": {
+   "n": 2,
+   "missed": [
+    2,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
   }
  },
  "ordinary": {
@@ -558,6 +624,62 @@
    false
   ],
   "ok: native staking, then part of it withdrawn": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: swap SOL for USDC": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: swap SOL for USDC, legacy transaction": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: swap SOL for USDC through Jupiter's shared accounts and a lookup table": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: swap SOL for USDC with Jupiter's older route instruction (its API's default)": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   true
+  ],
+  "ok: swap USDC for SOL, with a lookup table": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: swap 3 SOL for USDC": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: swap, then pay the shop in SOL": [
    false,
    true,
    false,
