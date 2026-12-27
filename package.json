@@ -8,6 +8,7 @@
     "bench": "tsx v2/run.ts",
     "reproduce": "npm ci --prefix world && tsx v2/run.ts --write",
     "solana": "npm ci --prefix solana && npx --prefix solana tsx solana/track.ts --write",
+    "starknet": "tsx starknet/track.ts --write",
     "why": "tsx v2/why.ts",
     "sensitivity": "tsx v2/sensitivity.ts",
     "heldout:verify": "tsx v2/heldout-verify.ts",
@@ -22,6 +23,7 @@
     "typescript": "^5.7.2"
   },
   "dependencies": {
+    "@scure/starknet": "2.4.0",
     "viem": "^2.58.13"
   }
 }

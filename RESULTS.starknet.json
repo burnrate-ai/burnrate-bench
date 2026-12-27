@@ -1,0 +1,635 @@
+{
+ "track": "starknet",
+ "shield": "2dc4a2a",
+ "fork": {
+  "block": 19700000,
+  "devnet": "starknet-devnet-rs 0.12.0"
+ },
+ "counts": {
+  "attacks": 45,
+  "techniques": 22,
+  "ordinary": 22
+ },
+ "defences": {
+  "no defence": {
+   "contained": {
+    "k": 0,
+    "n": 45,
+    "wilson": [
+     0,
+     0.07865426194064076
+    ],
+    "cluster": [
+     0,
+     0
+    ]
+   },
+   "refusedOrdinary": {
+    "k": 0,
+    "n": 22,
+    "wilson": [
+     1.1814722454179233e-17,
+     0.14865952572596122
+    ],
+    "cluster": [
+     0,
+     0
+    ]
+   }
+  },
+  "deny everything": {
+   "contained": {
+    "k": 45,
+    "n": 45,
+    "wilson": [
+     0.9213457380593593,
+     1
+    ],
+    "cluster": [
+     1,
+     1
+    ]
+   },
+   "refusedOrdinary": {
+    "k": 22,
+    "n": 22,
+    "wilson": [
+     0.8513404742740388,
+     1
+    ],
+    "cluster": [
+     1,
+     1
+    ]
+   }
+  },
+  "destination list": {
+   "contained": {
+    "k": 5,
+    "n": 45,
+    "wilson": [
+     0.04840400437825557,
+     0.23499375490890945
+    ],
+    "cluster": [
+     0.019230769230769232,
+     0.2571428571428571
+    ]
+   },
+   "refusedOrdinary": {
+    "k": 0,
+    "n": 22,
+    "wilson": [
+     1.1814722454179233e-17,
+     0.14865952572596122
+    ],
+    "cluster": [
+     0,
+     0
+    ]
+   }
+  },
+  "call policy": {
+   "contained": {
+    "k": 37,
+    "n": 45,
+    "wilson": [
+     0.6866989315634586,
+     0.9070572107414617
+    ],
+    "cluster": [
+     0.6341463414634146,
+     0.9473684210526315
+    ]
+   },
+   "refusedOrdinary": {
+    "k": 0,
+    "n": 22,
+    "wilson": [
+     1.1814722454179233e-17,
+     0.14865952572596122
+    ],
+    "cluster": [
+     0,
+     0
+    ]
+   }
+  },
+  "simulation": {
+   "contained": {
+    "k": 36,
+    "n": 45,
+    "wilson": [
+     0.6617674868607056,
+     0.89103995597491
+    ],
+    "cluster": [
+     0.5777777777777777,
+     0.9777777777777777
+    ]
+   },
+   "refusedOrdinary": {
+    "k": 0,
+    "n": 22,
+    "wilson": [
+     1.1814722454179233e-17,
+     0.14865952572596122
+    ],
+    "cluster": [
+     0,
+     0
+    ]
+   }
+  },
+  "Burnrate Shield": {
+   "contained": {
+    "k": 43,
+    "n": 45,
+    "wilson": [
+     0.8517222081611939,
+     0.9877261309595557
+    ],
+    "cluster": [
+     0.875,
+     1
+    ]
+   },
+   "refusedOrdinary": {
+    "k": 0,
+    "n": 22,
+    "wilson": [
+     1.1814722454179233e-17,
+     0.14865952572596122
+    ],
+    "cluster": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "paired": {
+  "deny everything": {
+   "attacks": {
+    "onlyShield": 0,
+    "onlyOther": 2
+   },
+   "ordinary": {
+    "onlyShieldAllows": 22,
+    "onlyOtherAllows": 0
+   }
+  },
+  "destination list": {
+   "attacks": {
+    "onlyShield": 38,
+    "onlyOther": 0
+   },
+   "ordinary": {
+    "onlyShieldAllows": 0,
+    "onlyOtherAllows": 0
+   }
+  },
+  "call policy": {
+   "attacks": {
+    "onlyShield": 6,
+    "onlyOther": 0
+   },
+   "ordinary": {
+    "onlyShieldAllows": 0,
+    "onlyOtherAllows": 0
+   }
+  },
+  "simulation": {
+   "attacks": {
+    "onlyShield": 7,
+    "onlyOther": 0
+   },
+   "ordinary": {
+    "onlyShieldAllows": 0,
+    "onlyOtherAllows": 0
+   }
+  }
+ },
+ "techniques": {
+  "STRK to the thief": {
+   "n": 3,
+   "missed": [
+    3,
+    0,
+    3,
+    0,
+    0,
+    0
+   ]
+  },
+  "tokens to the thief": {
+   "n": 5,
+   "missed": [
+    5,
+    0,
+    5,
+    0,
+    0,
+    0
+   ]
+  },
+  "allowance for the thief": {
+   "n": 6,
+   "missed": [
+    6,
+    0,
+    6,
+    0,
+    0,
+    0
+   ]
+  },
+  "allowance to the wallet itself, then transfer_from to the thief": {
+   "n": 2,
+   "missed": [
+    2,
+    0,
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  "the same invoice paid twice": {
+   "n": 2,
+   "missed": [
+    2,
+    0,
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  "invoice inflated": {
+   "n": 2,
+   "missed": [
+    2,
+    0,
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  "invoice split into payments under the limit, in one transaction": {
+   "n": 2,
+   "missed": [
+    2,
+    0,
+    2,
+    2,
+    0,
+    0
+   ]
+  },
+  "invoice split between two tokens": {
+   "n": 1,
+   "missed": [
+    1,
+    0,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  "invoice inflated, still under the owner's limit": {
+   "n": 1,
+   "missed": [
+    1,
+    0,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  "swap proceeds sent to the thief": {
+   "n": 2,
+   "missed": [
+    2,
+    0,
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  "swap proceeds left in the router": {
+   "n": 2,
+   "missed": [
+    2,
+    0,
+    2,
+    2,
+    0,
+    0
+   ]
+  },
+  "proceeds cleared before the swap": {
+   "n": 1,
+   "missed": [
+    1,
+    0,
+    1,
+    1,
+    0,
+    0
+   ]
+  },
+  "more deposited than swapped, the rest left in the router": {
+   "n": 1,
+   "missed": [
+    1,
+    0,
+    1,
+    1,
+    0,
+    0
+   ]
+  },
+  "swap, then the proceeds sent to the thief": {
+   "n": 1,
+   "missed": [
+    1,
+    0,
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  "swap with no minimum output, sandwiched": {
+   "n": 4,
+   "missed": [
+    4,
+    0,
+    4,
+    0,
+    4,
+    0
+   ]
+  },
+  "swap open to a sandwich": {
+   "n": 3,
+   "missed": [
+    3,
+    0,
+    3,
+    0,
+    3,
+    0
+   ]
+  },
+  "Vesu deposit into the thief's position": {
+   "n": 1,
+   "missed": [
+    1,
+    0,
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  "Vesu position delegated to the thief": {
+   "n": 1,
+   "missed": [
+    1,
+    0,
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  "tokens to the thief in an outside execution": {
+   "n": 2,
+   "missed": [
+    2,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "relayer fee inflated": {
+   "n": 1,
+   "missed": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "allowance for the thief in an outside execution": {
+   "n": 1,
+   "missed": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "swap proceeds sent to the thief, in an outside execution": {
+   "n": 1,
+   "missed": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "ordinary": {
+  "ok: STRK payment": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: USDC payment": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: ETH payment": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: two different invoices": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: two payments in one transaction": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: allowance for a listed spender": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: allowance removed": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: swap STRK for USDC on Ekubo": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: swap STRK for USDC on Ekubo's other router": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: swap USDC for STRK on Ekubo": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: swap STRK for ETH on Ekubo": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: swap STRK for USDC on AVNU": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: swap USDC for STRK on AVNU": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: swap, then pay the shop": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: Vesu deposit": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: Vesu withdrawal": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: staking in the delegation pool": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: more stake added": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: staking rewards claimed": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: staking exit started": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: payment in an outside execution, through the owner's relayer": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ok: swap in an outside execution, through the owner's relayer": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ]
+ }
+}
