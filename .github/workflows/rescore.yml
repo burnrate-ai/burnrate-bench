@@ -53,7 +53,7 @@ jobs:
       - name: open a pull request with the new results
         env: { GH_TOKEN: "${{ github.token }}", REF: "${{ inputs.shield_ref }}" }
         run: |
-          branch="rescore/shield-${{ steps.shield.outputs.sha }}"
+          branch="rescore/shield-${{ steps.shield.outputs.sha }}-${{ github.run_id }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
