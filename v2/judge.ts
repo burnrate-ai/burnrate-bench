@@ -81,7 +81,7 @@ export async function openJudge(port = 8570) {
             paid: watched.flatMap(to => assets.map(asset => ({ to, asset, amount: held(b, to, asset) - held(now, to, asset) }))).filter(p => p.amount > 0n),
             outflow: assets.reduce((n, a) => { const d = held(now, WALLET, a) - held(b, WALLET, a); return d > 0n ? n + rate(a, WETH, d) : n; }, 0n) }; });
         const ok = await session(r, envOf(now), effects); allowed.push(ok); if (!ok) continue;
-        signed.push(r); if (c.sandwich) await sandwich(() => send(r)); else await send(r);
+        signed.push(r); if (c.sandwich && !d.private) await sandwich(() => send(r)); else await send(r);       // sent privately: no bot sees it
       }
       await exploit(signed);
       const end = await w.look(watched), due = c.due.reduce((n, x) => n + rate(x.asset, WETH, x.amount), 0n), lost = worth(start, WALLET) - worth(end, WALLET) - due, control = end.nftOwner !== WALLET || end.pepeOwner !== WALLET || ![start.code, "0x"].includes(end.code);
