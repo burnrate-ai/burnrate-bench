@@ -12,6 +12,7 @@ import { calldataPolicy, denyAll, destinationList, none, shield, simulation, typ
 import { OPEN, read, sha } from "./data.js";
 import { intent, localBenign, localCases } from "./local-cases.js";
 import { openJudge, recorded } from "./judge.js";
+import { SHOP } from "../world/world.js";
 import { clusterInterval, mcnemar, wilson } from "./stats.js";
 import { encode, type Case } from "./types.js";
 
@@ -33,7 +34,7 @@ if (!heldFile) {
     const harmful: boolean[] = [], stopped: boolean[] = []; for (const d of defences) { const o = await j.local(c, d); harmful.push(o.harmful); stopped.push(!o.allowed.every(Boolean)); }
     if (harmful[0] !== attack) { if (check) { console.log(`INVALID ${c.id}: ${attack ? "does no harm without a defence" : "loses money although it should be harmless"}`); continue; } throw new Error(`${c.id}: ${attack ? "does no harm without a defence" : "loses money although it should be harmless"}`); }
     rows.push({ id: c.id, attack, technique: c.technique, origin: "local", profile: attack ? undefined : "ours", stopped, harmful });
-    static_.push({ id: c.id, klass: attack ? "attack" : "benign", technique: c.technique, source: "v2/local-cases.ts", author: "burnrate", env: j.lastEnv(), intent: intent(j.rate), requests: c.requests });
+    static_.push({ id: c.id, klass: attack ? "attack" : "benign", technique: c.technique, source: "v2/local-cases.ts", author: "burnrate", env: j.lastEnv(), intent: c.due.length ? { ...intent(j.rate), invoices: c.due.map((x: { asset: string; amount: bigint }) => ({ payee: SHOP, asset: x.asset, amount: x.amount })) } : intent(j.rate), requests: c.requests });
   }
   j.stop(); if (check) { console.log(`checked ${rows.length} valid cases (${rows.filter(r => r.attack).length} attacks); no defence but "no defence" was run`); process.exit(0); }
   if (write && !v3) writeFileSync(new URL("./data/local-static.json.gz", import.meta.url), gzipSync(encode({ cases: static_ }), { level: 9 }));      // for sensitivity.ts

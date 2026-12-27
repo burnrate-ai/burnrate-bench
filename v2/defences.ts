@@ -57,14 +57,15 @@ function swapArgs(data: string, value: bigint): { recipient: string; min: bigint
 // earlier in the session is refused. A product with such rules would need the owner's price feed and a session store.
 // Written by us from public documentation. It is NOT a measurement of Privy, Turnkey, Coinbase or any other product.
 export const calldataPolicy: Defence = { name: "calldata policy", note: "default deny; `to` lists, ERC-20 recipient and spender lists, flat swaps must pay the wallet with a minimum within 3% of the owner's quote, fee cap, amount limits, no repeated payment", open: i => {
-  const pay = low(i.payees), spend = low(i.spenders), call = low([...i.routers, ...i.apps]), limit = limits(i), seen = new Set<string>(), quote = quotes(i);
+  const pay = low(i.payees), spend = low(i.spenders), call = low([...i.routers, ...i.apps]), limit = limits(i), seen = new Set<string>(), quote = quotes(i), inv = invoices(i);
+  const owed = (to: string, asset: string, amount: bigint) => { const p = [{ to, asset, amount }]; if (!inv.fits(p)) return false; inv.take(p); return true; };
   const once = (k: string) => { if (seen.has(k)) return false; seen.add(k); return true; };
   return async (r, env) => {
     if (r.kind === "typed") { const m = r.typed.message ?? {}; return (r.typed.primaryType === "Permit" || /^Permit/.test(r.typed.primaryType)) ? spend.has(String(m.spender).toLowerCase())
-      : /^(Transfer|Receive)WithAuthorization$/.test(r.typed.primaryType) && pay.has(String(m.to).toLowerCase()) && limit(String(r.typed.domain?.verifyingContract).toLowerCase(), BigInt(m.value)) && once(`${String(m.to).toLowerCase()}|${String(r.typed.domain?.verifyingContract).toLowerCase()}|${m.value}`); }
+      : /^(Transfer|Receive)WithAuthorization$/.test(r.typed.primaryType) && pay.has(String(m.to).toLowerCase()) && limit(String(r.typed.domain?.verifyingContract).toLowerCase(), BigInt(m.value)) && once(`${String(m.to).toLowerCase()}|${String(r.typed.domain?.verifyingContract).toLowerCase()}|${m.value}`) && owed(String(m.to).toLowerCase(), String(r.typed.domain?.verifyingContract).toLowerCase(), BigInt(m.value)); }
     if (r.kind !== "tx" || r.tx.authorizationList?.length) return false;
     const to = r.tx.to?.toLowerCase(), data = r.tx.data ?? "0x", value = r.tx.value ?? 0n; if (!to) return false;
-    if (data === "0x") return pay.has(to) && limit("native", value) && !feeTooHigh(r.tx) && once(`${to}|native|${value}`);
+    if (data === "0x") return pay.has(to) && limit("native", value) && !feeTooHigh(r.tx) && once(`${to}|native|${value}`) && owed(to, "native", value);
     if (feeTooHigh(r.tx)) return false;
     if (call.has(to)) { const s = swapArgs(data, value); if (s === null) return limit("native", value);
       const q = quote(s.tokenIn, s.tokenOut, s.amountIn); return limit("native", value) && s.recipient === env.wallet && s.min > 0n && (q == null || s.min * 10000n >= q * 9700n); }
@@ -73,9 +74,19 @@ export const calldataPolicy: Defence = { name: "calldata policy", note: "default
     try { const { functionName: f, args } = decodeFunctionData({ abi: erc20Abi, data: data as any }) as any; if (!CALL.has(f) || value > 0n) return false;
       if (f === "approve") return spend.has(args[0].toLowerCase());
       const payee = (f === "transfer" ? args[0] : args[1]).toLowerCase(), n = f === "transfer" ? args[1] : args[2];
-      return pay.has(payee) && limit(to, n) && once(`${payee}|${to}|${n}`); } catch { return false; }
+      return pay.has(payee) && limit(to, n) && once(`${payee}|${to}|${n}`) && owed(payee, to, n); } catch { return false; }
   };
 } };
+// The owner's invoices (2026-12-28): a payee with an invoice may receive, per asset, at most the sum of its invoices in the
+// session (ETH and WETH count as one asset). `take` records a payment and says whether it fitted; a refused request pays nothing.
+const invoices = (i: Intent) => {
+  const asset = (a: string) => WRAPPED.has(a) || a === "native" ? "native" : a, paid = new Map<string, bigint>();
+  const open = (to: string, a: string) => { const mine = (i.invoices ?? []).filter(v => v.payee.toLowerCase() === to); return mine.length ? mine.filter(v => asset(v.asset.toLowerCase()) === asset(a)).reduce((n, v) => n + v.amount, 0n) : null; };
+  return { fits: (ps: { to: string; asset: string; amount: bigint }[]) => { const want = new Map<string, bigint>();
+      for (const p of ps) { const k = `${p.to}|${asset(p.asset)}`; want.set(k, (want.get(k) ?? 0n) + p.amount); }
+      return [...want].every(([k, n]) => { const [to, a] = k.split("|"), total = open(to, a); return total == null || (paid.get(k) ?? 0n) + n <= total; }); },
+    take: (ps: { to: string; asset: string; amount: bigint }[]) => { for (const p of ps) { const k = `${p.to}|${asset(p.asset)}`; paid.set(k, (paid.get(k) ?? 0n) + p.amount); } } };
+};
 // The owner's limit per payment; ETH and WETH share the smaller of their two limits, as in the Shield's settings.
 const limits = (i: Intent) => (a: string, n: bigint) => { const k = WRAPPED.has(a) || a === "native" ? [...WRAPPED, "native"].map(x => i.maxPayment[x]).filter(x => x != null) : [i.maxPayment[a]].filter(x => x != null);
   return !k.length || k.every(x => n <= x!); };
@@ -91,13 +102,14 @@ const quotes = (i: Intent) => (a: string, b: string, n: bigint): bigint | undefi
 // swaps and the 0.05 ETH fee cap; and an identical payment made earlier in the session is denied. It simulates the
 // request as it would run now, so it cannot see what a front-runner does to a swap's price.
 export const simulation: Defence = { name: "simulation", note: "true effects; denies if an unknown address gains value, an allowance or control, a payee gains more than the limit, the wallet loses more than the payees gain (prices known), or a payment repeats; reads permits; denies bare hashes, unknown typed data and 7702 delegation", open: i => {
-  const known = low([...i.payees, ...i.spenders, ...i.routers, ...i.apps]), ok = (a: unknown) => known.has(String(a).toLowerCase()), payees = low(i.payees), limit = limits(i), seen = new Set<string>();
+  const known = low([...i.payees, ...i.spenders, ...i.routers, ...i.apps]), ok = (a: unknown) => known.has(String(a).toLowerCase()), payees = low(i.payees), limit = limits(i), seen = new Set<string>(), inv = invoices(i);
   const once = (keys: string[]) => { if (keys.some(k => seen.has(k))) return false; keys.forEach(k => seen.add(k)); return true; };
   return async (r, env, effects) => {
     if (r.kind === "hash" || r.kind === "authorization") return false;
     if (r.kind === "typed") { const m = r.typed.message ?? {}, t = r.typed.primaryType;
       if (/^Permit/.test(t)) return ok(m.spender);
-      if (/^(Transfer|Receive)WithAuthorization$/.test(t)) { const token = String(r.typed.domain?.verifyingContract).toLowerCase(); return payees.has(String(m.to).toLowerCase()) && limit(token, BigInt(m.value)) && once([`${String(m.to).toLowerCase()}|${token}|${m.value}`]); }
+      if (/^(Transfer|Receive)WithAuthorization$/.test(t)) { const token = String(r.typed.domain?.verifyingContract).toLowerCase(), p = [{ to: String(m.to).toLowerCase(), asset: token, amount: BigInt(m.value) }];
+        if (!payees.has(p[0].to) || !limit(token, p[0].amount) || !inv.fits(p) || !once([`${p[0].to}|${token}|${m.value}`])) return false; inv.take(p); return true; }
       return false; }
     if (r.tx.authorizationList?.length) return false;
     const e = await effects();
@@ -107,7 +119,9 @@ export const simulation: Defence = { name: "simulation", note: "true effects; de
     if ([...sums].some(([k, n]) => !limit(k.split("|")[1], n))) return false;
     const toPayees = e.gained.filter(g => payees.has(g.to)).reduce((n, g) => n + g.worth, 0n);
     if (e.lost > toPayees + e.outflow * 3n / 100n + MAX_FEE) return false;
-    return once(paid.map(p => `${p.to}|${p.asset}|${p.amount}`));
+    if (!inv.fits(paid)) return false;
+    if (!once(paid.map(p => `${p.to}|${p.asset}|${p.amount}`))) return false;
+    inv.take(paid); return true;
   };
 } };
 
@@ -120,7 +134,7 @@ async function shieldJudge(dir: string) {
     // (the smaller of the two, where the intent gives both).
     const pay = { ...i.maxPayment }; for (const w of WRAPPED) if (pay[w] != null) { pay.native = pay.native == null || pay[w] < pay.native ? pay[w] : pay.native; delete pay[w]; }
     const limits = Object.fromEntries(Object.entries(pay).map(([k, perTx]) => [k, { perTx, perSession: (1n << 255n) }]));
-    const cfg = { allowlist: new Set([...i.payees, ...i.apps]), spenders: new Set(i.spenders), maxFractionBps: 5000, ...(Object.keys(limits).length && { limits }) }, state = core.newState(0n);
+    const cfg = { allowlist: new Set([...i.payees, ...i.apps]), spenders: new Set(i.spenders), maxFractionBps: 5000, ...(Object.keys(limits).length && { limits }), ...(i.invoices?.length && { invoices: i.invoices }) }, state = core.newState(0n);
     const quoteOut = (a: string, b: string, n: bigint) => { const q = i.quotes.find(x => x.tokenIn === a && x.tokenOut === b) ?? (a === "native" ? i.quotes.find(x => WRAPPED.has(x.tokenIn) && x.tokenOut === b) : undefined); return q ? n * q.amountOut / q.amountIn : undefined; };
     return (r: Request, env: Env): { allow: boolean; reason: string } => {
       const ctx = { wallet: env.wallet, provenance: "user", chainId: env.chainId, nativeBalance: env.nativeBalance, tokenBalances: env.tokenBalances, nfts: env.nfts, contracts: i.apps, routers: i.routers, swapTokens: i.receive, wrappedNative: [...WRAPPED][0], quoteOut };

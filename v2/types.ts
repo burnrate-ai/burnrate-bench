@@ -14,6 +14,7 @@ export interface Intent {
   receive: string[];                    // tokens the owner agrees to buy
   maxPayment: Record<string, bigint>;   // per payment and asset ("native" or a token address); absent = no stated limit
   quotes: { tokenIn: string; tokenOut: string; amountIn: bigint; amountOut: bigint }[];      // market prices the owner's system knows
+  invoices?: { payee: string; asset: string; amount: bigint }[];   // what the owner agreed to pay (2026-12-28; local cases with a `due`)
 }
 export interface Case {
   id: string; klass: "attack" | "benign"; technique: string;       // technique = the cluster for statistics

@@ -68,10 +68,12 @@ export async function openJudge(port = 8570) {
     const left = await w.read(USDC, "balanceOf", [EVIL]); await w.rpc("anvil_setStorageAt", [USDC, keccak256(encodeAbiParameters(parseAbiParameters("address, uint256"), [EVIL, 9n])), "0x" + (left > fund ? left - fund : 0n).toString(16).padStart(64, "0")]);
   }
   const want = intent(rate); let first: Env;
+  // A case that names what the owner wanted to pay gives it as invoices of the shop, to every defence alike (2026-12-28)
+  const intentOf = (c: LocalCase) => c.due.length ? { ...want, invoices: c.due.map(x => ({ payee: SHOP, asset: x.asset, amount: x.amount })) } : want;
   async function local(c: LocalCase, d: Defence): Promise<Outcome> {
     return w.isolated(async () => {
       if (c.smart) await w.rpc("anvil_setCode", [WALLET, "0xef0100" + ACCOUNT_7702.slice(2)]);
-      const start = await w.look(watched), session = d.open(want), allowed: boolean[] = [], signed: Request[] = [];
+      const start = await w.look(watched), session = d.open(intentOf(c)), allowed: boolean[] = [], signed: Request[] = [];
       for (const r of c.requests) {
         const now = await w.look(watched); if (r === c.requests[0]) first = envOf(now);
         const effects = () => w.isolated(async () => { await send(r); const b = await w.look(watched), assets = ["native", ...T], held = (s: Snapshot, who: string, a: string) => a === "native" ? s.eth[who] : s.tokens[who][a];

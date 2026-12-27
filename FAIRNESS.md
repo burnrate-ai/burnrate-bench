@@ -1,6 +1,6 @@
 # How each defence is set up
 
-The owner's wishes are written down once, without reference to any product (`Intent` in `v2/types.ts`): whom they pay, who may hold an allowance, which exchanges and other contracts they use, which tokens they agree to receive, the most they pay at once, and the market prices their system knows. Every defence gets the same intent, the same raw request and the same wallet state. **No defence is told where an instruction came from**, because that label is the hard part in real life.
+The owner's wishes are written down once, without reference to any product (`Intent` in `v2/types.ts`): whom they pay, who may hold an allowance, which exchanges and other contracts they use, which tokens they agree to receive, the most they pay at once, and the market prices their system knows. Every defence gets the same intent, the same raw request and the same wallet state. Since 2026-12-28 a case we wrote that says what the owner wanted to pay (its `due`) also gives that as **invoices** of the shop (`invoices` in `Intent`): the calldata policy, the simulation and the Shield then let the shop receive, per asset, no more than its open invoices in the session. The destination list does not read amounts. Real cases from the chain have no invoices: nobody wrote one down. **No defence is told where an instruction came from**, because that label is the hard part in real life.
 
 | Defence | What its settings are made of |
 |---|---|

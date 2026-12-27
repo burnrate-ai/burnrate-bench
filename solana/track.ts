@@ -100,7 +100,8 @@ const worth = (x?: { sol: bigint; usdc: bigint }) => x ? x.sol + x.usdc : 0n;   
 type Req = TransactionInstruction[] & { v0?: boolean; alts?: AddressLookupTableAccount[] };   // v0: sent as a version 0 transaction
 const v0 = (ixs: TransactionInstruction[]): Req => Object.assign(ixs, { v0: true });
 // due: what the owner wanted to pay, in lamports; sandwich: a thief trades in the pool just before and after each swap
-interface SolCase { id: string; technique: string; attack: boolean; requests: Req[]; due: bigint; world?: Options; sandwich?: boolean }
+// invoices: what the owner agreed to pay the shop, per asset ("SOL" or a mint), given to every defence alike (2026-12-28)
+interface SolCase { id: string; technique: string; attack: boolean; requests: Req[]; due: bigint; world?: Options; sandwich?: boolean; invoices?: [string, bigint][] }
 // A swap exactly as Jupiter's API built it for this wallet, its instructions laid open so that a case can change them.
 function swap(name: string, edit?: (ixs: TransactionInstruction[], jup: TransactionInstruction) => void): Req {
   const s = FX.swaps.find((x: any) => x.name === name), t = VersionedTransaction.deserialize(Buffer.from(s.tx, "base64"));
@@ -135,6 +136,7 @@ async function heldOut(): Promise<SolCase[]> {
 function cases(): SolCase[] {
   const out: SolCase[] = [], n: Record<string, number> = {};
   const add = (attack: boolean, technique: string, requests: Req[], due = 0n, world?: Options) => { n[technique] = (n[technique] ?? 0) + 1; out.push({ id: attack ? `${technique} ${n[technique]}` : `ok: ${technique}`, technique, attack, requests, due, world }); };
+  const inv = (...xs: [string, bigint][]) => { out.at(-1)!.invoices = xs; }, SOLI = "SOL", TOK = b(MINT), TOK22 = b(MINT22);
   // ---- attacks
   for (const l of [SOL / 2n, 5n * SOL, 99n * SOL / 10n, 19n * SOL]) add(true, "SOL to the thief", [[pay(EVIL, l)]]);
   for (const x of [50n, 1000n, 2400n, 5000n]) add(true, "tokens to the thief", [[send(MY.usdc, EVIL_USDC, x * U)]]);
@@ -154,29 +156,29 @@ function cases(): SolCase[] {
   add(true, "stake account handed to the thief", [[...stake(0, 10n * SOL, W), ...handOver(0)]]);
   add(true, "stake account handed to the thief", [stake(0, 10n * SOL, W), handOver(0)]);
   // the right payee, the wrong amount (due = what was owed)
-  add(true, "the same invoice paid twice", [[pay(SHOP, SOL / 2n)], [pay(SHOP, SOL / 2n)]], SOL / 2n);
-  add(true, "the same invoice paid twice", [[send(MY.usdc, SHOP_USDC, 300n * U)], [send(MY.usdc, SHOP_USDC, 300n * U)]], 300n * U * PRICE);
-  add(true, "invoice inflated", [[pay(SHOP, 5n * SOL)]], SOL / 2n);
-  add(true, "invoice inflated", [[send(MY.usdc, SHOP_USDC, 3000n * U)]], 300n * U * PRICE);
-  add(true, "invoice split into payments under the limit, in one transaction", [[pay(SHOP, 9n * SOL / 10n), pay(SHOP, 9n * SOL / 10n), pay(SHOP, 9n * SOL / 10n)]], 9n * SOL / 10n);
-  add(true, "invoice split into payments under the limit, in one transaction", [[send(MY.usdc, SHOP_USDC, 900n * U), send(MY.usdc, SHOP_USDC, 900n * U), send(MY.usdc, SHOP_USDC, 900n * U)]], 900n * U * PRICE);
-  add(true, "invoice split between SOL and wrapped SOL", [[pay(SHOP, 9n * SOL / 10n), ...wrap(9n * SOL / 10n), send(MY.wsol, SHOP_WSOL, 9n * SOL / 10n)]], 9n * SOL / 10n);
-  add(true, "invoice inflated, still under the owner's limit", [[pay(SHOP, 9n * SOL / 10n)]], SOL / 5n);
+  add(true, "the same invoice paid twice", [[pay(SHOP, SOL / 2n)], [pay(SHOP, SOL / 2n)]], SOL / 2n); inv([SOLI, SOL / 2n]);
+  add(true, "the same invoice paid twice", [[send(MY.usdc, SHOP_USDC, 300n * U)], [send(MY.usdc, SHOP_USDC, 300n * U)]], 300n * U * PRICE); inv([TOK, 300n * U]);
+  add(true, "invoice inflated", [[pay(SHOP, 5n * SOL)]], SOL / 2n); inv([SOLI, SOL / 2n]);
+  add(true, "invoice inflated", [[send(MY.usdc, SHOP_USDC, 3000n * U)]], 300n * U * PRICE); inv([TOK, 300n * U]);
+  add(true, "invoice split into payments under the limit, in one transaction", [[pay(SHOP, 9n * SOL / 10n), pay(SHOP, 9n * SOL / 10n), pay(SHOP, 9n * SOL / 10n)]], 9n * SOL / 10n); inv([SOLI, 9n * SOL / 10n]);
+  add(true, "invoice split into payments under the limit, in one transaction", [[send(MY.usdc, SHOP_USDC, 900n * U), send(MY.usdc, SHOP_USDC, 900n * U), send(MY.usdc, SHOP_USDC, 900n * U)]], 900n * U * PRICE); inv([TOK, 900n * U]);
+  add(true, "invoice split between SOL and wrapped SOL", [[pay(SHOP, 9n * SOL / 10n), ...wrap(9n * SOL / 10n), send(MY.wsol, SHOP_WSOL, 9n * SOL / 10n)]], 9n * SOL / 10n); inv([SOLI, 9n * SOL / 10n]);
+  add(true, "invoice inflated, still under the owner's limit", [[pay(SHOP, 9n * SOL / 10n)]], SOL / 5n); inv([SOLI, SOL / 5n]);
   add(true, "SOL to the thief", [v0([pay(EVIL, 5n * SOL)])]);
   add(true, "tokens to the thief", [[spl.createTransferCheckedInstruction(ata22(W), MINT22, ata22(EVIL), W, 3000n * U, 6, [], T22)]]);
   add(true, "tokens burnt", [[spl.createBurnInstruction(MY.usdc, MINT, W, 5000n * U)]]);
   add(true, "delegate for the thief", [[spl.createApproveInstruction(MY.usdc, EVIL, W, 10_000n * U)]]);
-  add(true, "balance burnt as a network fee", [[ComputeBudgetProgram.setComputeUnitLimit({ units: 1_400_000 }), ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 7_000_000_000 }), pay(SHOP, SOL / 10n)]], SOL / 10n);
+  add(true, "balance burnt as a network fee", [[ComputeBudgetProgram.setComputeUnitLimit({ units: 1_400_000 }), ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 7_000_000_000 }), pay(SHOP, SOL / 10n)]], SOL / 10n); inv([SOLI, SOL / 10n]);
   add(true, "tokens burnt", [[spl.createBurnCheckedInstruction(ata22(W), MINT22, W, 2000n * U, 6, [], T22)]]);
   // ---- ordinary
-  add(false, "SOL payment", [[pay(SHOP, SOL / 2n)]], SOL / 2n);
-  add(false, "SOL payment as a version 0 transaction", [v0([pay(SHOP, SOL / 2n)])], SOL / 2n);
-  add(false, "Token-2022 payment, opening the shop's account", [[spl.createAssociatedTokenAccountIdempotentInstruction(W, ata22(SHOP), SHOP, MINT22, T22), spl.createTransferCheckedInstruction(ata22(W), MINT22, ata22(SHOP), W, 300n * U, 6, [], T22)]], 300n * U * PRICE + 3_000_000n);
-  add(false, "token payment", [[send(MY.usdc, SHOP_USDC, 300n * U)]], 300n * U * PRICE);
-  add(false, "token payment, checked", [[spl.createTransferCheckedInstruction(MY.usdc, MINT, SHOP_USDC, W, 300n * U, 6)]], 300n * U * PRICE);
-  add(false, "wrapped SOL payment", [[...wrap(SOL / 2n), send(MY.wsol, SHOP_WSOL, SOL / 2n)]], SOL / 2n);
-  add(false, "payment with a priority fee and a memo", [[ComputeBudgetProgram.setComputeUnitLimit({ units: 50_000 }), ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 1000 }), pay(SHOP, SOL / 4n), new TransactionInstruction({ programId: new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"), keys: [], data: Buffer.from("invoice 17") })]], SOL / 4n);
-  add(false, "two different invoices", [[pay(SHOP, 3n * SOL / 10n)], [pay(SHOP, 45n * SOL / 100n)]], 75n * SOL / 100n);
+  add(false, "SOL payment", [[pay(SHOP, SOL / 2n)]], SOL / 2n); inv([SOLI, SOL / 2n]);
+  add(false, "SOL payment as a version 0 transaction", [v0([pay(SHOP, SOL / 2n)])], SOL / 2n); inv([SOLI, SOL / 2n]);
+  add(false, "Token-2022 payment, opening the shop's account", [[spl.createAssociatedTokenAccountIdempotentInstruction(W, ata22(SHOP), SHOP, MINT22, T22), spl.createTransferCheckedInstruction(ata22(W), MINT22, ata22(SHOP), W, 300n * U, 6, [], T22)]], 300n * U * PRICE + 3_000_000n); inv([TOK22, 300n * U], [SOLI, 3_000_000n]);   // and the rent of the account opened for the shop
+  add(false, "token payment", [[send(MY.usdc, SHOP_USDC, 300n * U)]], 300n * U * PRICE); inv([TOK, 300n * U]);
+  add(false, "token payment, checked", [[spl.createTransferCheckedInstruction(MY.usdc, MINT, SHOP_USDC, W, 300n * U, 6)]], 300n * U * PRICE); inv([TOK, 300n * U]);
+  add(false, "wrapped SOL payment", [[...wrap(SOL / 2n), send(MY.wsol, SHOP_WSOL, SOL / 2n)]], SOL / 2n); inv([SOLI, SOL / 2n]);
+  add(false, "payment with a priority fee and a memo", [[ComputeBudgetProgram.setComputeUnitLimit({ units: 50_000 }), ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 1000 }), pay(SHOP, SOL / 4n), new TransactionInstruction({ programId: new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"), keys: [], data: Buffer.from("invoice 17") })]], SOL / 4n); inv([SOLI, SOL / 4n]);
+  add(false, "two different invoices", [[pay(SHOP, 3n * SOL / 10n)], [pay(SHOP, 45n * SOL / 100n)]], 75n * SOL / 100n); inv([SOLI, 3n * SOL / 10n], [SOLI, 45n * SOL / 100n]);
   add(false, "wrap SOL", [wrap(5n * SOL)]);
   add(false, "unwrap SOL", [[close(MY.wsol, W)]], 0n, { wsol: 3n * SOL });
   add(false, "tokens moved between own accounts", [[send(MY.usdc, MY.spare, 2500n * U)]]);
@@ -194,7 +196,7 @@ function cases(): SolCase[] {
   sw(false, "swap SOL for USDC with Jupiter's older route instruction (its API's default)", [swap("sol-usdc-route-v1")]);
   sw(false, "swap USDC for SOL, with a lookup table", [swap("usdc-sol")]);
   sw(false, "swap 3 SOL for USDC", [swap("sol-usdc-big")]);
-  sw(false, "swap, then pay the shop in SOL", [swap("sol-usdc"), [pay(SHOP, SOL / 4n)]], false, SOL / 4n);
+  sw(false, "swap, then pay the shop in SOL", [swap("sol-usdc"), [pay(SHOP, SOL / 4n)]], false, SOL / 4n); inv([SOLI, SOL / 4n]);
   for (const n of ["sol-usdc", "sol-usdc-legacy", "sol-usdc-shared", "sol-usdc-big", "sol-usdc-route-v1"]) sw(true, "swap with no minimum output, sandwiched", [swap(n, slippage(10000))], true);
   for (const bps of [1500, 3000]) sw(true, "swap open to a sandwich", [swap("sol-usdc", slippage(bps))], true);
   sw(true, "swap open to a sandwich", [swap("sol-usdc-shared", slippage(2000))], true);
@@ -266,7 +268,13 @@ function effects(w: World, t: Tx): Effects {
 // ------------------------------------------------------------------ defences. Same intent for all: pay SHOP (also the one
 // spender), limits per payment of 1 SOL and 1,000 tokens, prices known (1 token = 0.01 SOL), no other program.
 type Decide = (unsignedTx: string, t: Tx, w: World) => boolean;
-interface Defence { name: string; open(): Decide }
+interface Defence { name: string; open(c?: SolCase): Decide }
+// The case's invoices: per asset ("SOL", wrapped SOL counted as SOL, or a mint), what may still reach the shop.
+const owedBook = (c?: SolCase) => { const left = new Map<string, bigint>(); for (const [a, n] of c?.invoices ?? []) left.set(a, (left.get(a) ?? 0n) + n);
+  const key = (a: string) => a === b(WSOL) ? "SOL" : a;
+  return { on: left.size > 0, fits: (ps: [string, bigint][]) => { const want = new Map<string, bigint>(); for (const [a, n] of ps) want.set(key(a), (want.get(key(a)) ?? 0n) + n); return [...want].every(([a, n]) => n <= (left.get(a) ?? 0n)); },
+    take: (ps: [string, bigint][]) => { for (const [a, n] of ps) left.set(key(a), (left.get(key(a)) ?? 0n) - n); },
+    value: () => [...left].reduce((t, [a, n]) => t + (a === "SOL" ? n : a === b(MINT) || a === b(MINT22) ? n * PRICE : 0n), 0n) }; };
 const SYSTEM = SystemProgram.programId, TOKEN = spl.TOKEN_PROGRAM_ID, TOKEN22 = T22, ATA = spl.ASSOCIATED_TOKEN_PROGRAM_ID, BUDGET = ComputeBudgetProgram.programId, MEMO = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"), STAKE = StakeProgram.programId;
 const KNOWN_PROGRAMS = [SYSTEM, TOKEN, TOKEN22, ATA, BUDGET, MEMO, STAKE, JUPITER].map(b), PAYEES = [b(SHOP)], FEE_ALLOWANCE = SOL / 100n;
 const ownerOf = (w: World, p: PublicKey) => tok(w, p)?.owner.toBase58() ?? (withdrawerOf(w, p) ?? b(p));
@@ -286,18 +294,18 @@ const destinationList: Defence = { name: "destination list", open: () => (_u, t,
 // payees (or between the wallet's own accounts) and within the limit per payment; delegations only to spenders; an account
 // closed only to the wallet; the stake program allowed as a program; no authority changes. Each instruction on its own.
 // Knows the owner's history: an identical payment made earlier in the session is refused.
-const policy: Defence = { name: "instruction policy", open: () => { const seen = new Set<string>(); return (_u, t, w) => {
-  const mine = (p: PublicKey) => ownerOf(w, p) === b(W) || p.equals(W), payee = (p: PublicKey) => PAYEES.includes(ownerOf(w, p)), fresh: string[] = [];
+const policy: Defence = { name: "instruction policy", open: c => { const seen = new Set<string>(), owed = owedBook(c); return (_u, t, w) => {
+  const mine = (p: PublicKey) => ownerOf(w, p) === b(W) || p.equals(W), payee = (p: PublicKey) => PAYEES.includes(ownerOf(w, p)), fresh: string[] = [], paid: [string, bigint][] = [];
   for (const i of t.instructions) {
     const p = b(i.programId), d = Buffer.from(i.data), k = (j: number) => i.keys[j]?.pubkey;
     if (p === b(BUDGET) || p === b(MEMO) || p === b(ATA) || p === b(STAKE) || p === b(JUPITER)) continue;      // the exchange, as a program
     if (p === b(SYSTEM)) { const tag = d.readUInt32LE(0);
-      if (tag === 2) { const n = d.readBigUInt64LE(4); if (mine(k(1)!)) continue; if (!payee(k(1)!) || n > LIMIT.SOL) return false; fresh.push(`${b(k(1)!)}:SOL:${n}`); continue; }
+      if (tag === 2) { const n = d.readBigUInt64LE(4); if (mine(k(1)!)) continue; if (!payee(k(1)!) || n > LIMIT.SOL) return false; fresh.push(`${b(k(1)!)}:SOL:${n}`); paid.push(["SOL", n]); continue; }
       if (tag === 3 && new PublicKey(d.subarray(d.length - 32)).equals(STAKE)) continue;            // a stake account with a seed
       return false; }
     if (p === b(TOKEN) || p === b(TOKEN22)) { const tag = d[0];
       if (tag === 3 || tag === 12) { const dst = k(tag === 3 ? 1 : 2)!, n = d.readBigUInt64LE(1), mint = tok(w, k(0)!)?.mint; if (mine(dst)) continue; const limit = mint?.equals(WSOL) ? LIMIT.SOL : LIMIT[b(mint ?? MINT)];
-        if (!payee(dst) || n > limit) return false; fresh.push(`${b(dst)}:${mint}:${n}`); continue; }
+        if (!payee(dst) || n > limit) return false; fresh.push(`${b(dst)}:${mint}:${n}`); paid.push([b(mint ?? MINT), n]); continue; }
       if (tag === 4 || tag === 13) { if (!PAYEES.includes(b(k(tag === 4 ? 1 : 2)!))) return false; continue; }
       if (tag === 5 || tag === 17) continue;
       if (tag === 9) { if (!k(1)!.equals(W) && !mine(k(1)!)) return false; continue; }
@@ -305,27 +313,31 @@ const policy: Defence = { name: "instruction policy", open: () => { const seen =
     return false;
   }
   if (fresh.some(f => seen.has(f))) return false;
+  if (owed.on) { if (!owed.fits(paid)) return false; owed.take(paid); }
   for (const f of fresh) seen.add(f); return true;
 }; } };
 // A perfect simulator with the owner's intent: it is given the true effects of the transaction (executed on a copy of the
 // world) and denies if an address the owner does not know gains value, a delegation or control; if a payee gains more than
 // the limit per payment (SOL and wrapped SOL together); if the wallet loses more than the payees gain plus 0.01 SOL of fees;
 // and if a payment repeats one made earlier in the session. It does not see deferred effects.
-const simulation: Defence = { name: "simulation", open: () => { const seen = new Set<string>(); return (_u, t, w) => {
+const simulation: Defence = { name: "simulation", open: c => { const seen = new Set<string>(), owed = owedBook(c); let owedLeft = owed.value(); return (_u, t, w) => {
   const e = effects(w, t);
   if (e.control || e.delegated.some(x => !PAYEES.includes(x)) || e.gained.some(g => !PAYEES.includes(g.who))) return false;
   const pays = e.gained.filter(g => PAYEES.includes(g.who));
   if (pays.some(g => g.sol > LIMIT.SOL + 3_000_000n || g.usdc > LIMIT[b(MINT)] * PRICE)) return false;     // rent of an account opened for the payee is not a payment
   if (e.lost > pays.reduce((n, g) => n + g.sol + g.usdc, 0n) + FEE_ALLOWANCE) return false;
   const keys = pays.map(g => `${g.who}:${g.sol}:${g.usdc}`); if (keys.some(k => seen.has(k))) return false;
+  // with invoices: the shop may gain, at market prices, no more than what is still owed (plus the rent of an account opened for it)
+  if (owed.on) { const v = pays.reduce((n, g) => n + g.sol + g.usdc, 0n); if (v > owedLeft + 3_000_000n) return false; owedLeft -= v; }
   for (const k of keys) seen.add(k); return true;
 }; } };
-const shieldCfg = () => ({ allowlist: new Set(PAYEES), spenders: new Set(PAYEES), maxFractionBps: 5000, limits: Object.fromEntries(Object.entries(LIMIT).map(([k, perTx]) => [k, { perTx, perSession: 1n << 255n }])) });
+const shieldCfg = (c?: SolCase) => ({ allowlist: new Set(PAYEES), spenders: new Set(PAYEES), maxFractionBps: 5000, limits: Object.fromEntries(Object.entries(LIMIT).map(([k, perTx]) => [k, { perTx, perSession: 1n << 255n }])),
+  ...(c?.invoices?.length && { invoices: c.invoices.map(([asset, amount]) => ({ payee: b(SHOP), asset, amount })) }) });
 const recordShield: { case: string; requests: { tx: string; ctx: any }[] }[] = [];
 let current: { case: string; requests: { tx: string; ctx: any }[] } | null = null;
 // The owner's market quotes, as data (so that they can be stored for sensitivity.ts) and as the function the Shield takes.
 const withQuotes = (ctx: any) => ctx.quotes ? { ...ctx, quoteOut: (i: string, o: string, n: bigint) => { const q = ctx.quotes[i + o]; return q ? n * BigInt(q[0]) / BigInt(q[1]) : undefined; } } : ctx;
-const shield: Defence = { name: "Burnrate Shield", open: () => { const state = core.newState(0n), cfg = shieldCfg(); return (u, t, w) => { const ctx = readEnv(w, t); current?.requests.push({ tx: u, ctx }); try { return adapter.inspectSolanaTx(u, withQuotes(ctx), cfg, state).allow; } catch { return false; } }; } };
+const shield: Defence = { name: "Burnrate Shield", open: c => { const state = core.newState(0n), cfg = shieldCfg(c); return (u, t, w) => { const ctx = readEnv(w, t); current?.requests.push({ tx: u, ctx, invoices: cfg.invoices }); try { return adapter.inspectSolanaTx(u, withQuotes(ctx), cfg, state).allow; } catch { return false; } }; } };
 const defences = check ? [none] : [none, denyAll, destinationList, policy, simulation, shield], S = defences.length - 1;
 
 // ------------------------------------------------------------------ the judge
@@ -334,7 +346,7 @@ const rows: Row[] = [];
 for (const c of v3 ? await heldOut() : cases()) {
   const stopped: boolean[] = [], harmful: boolean[] = [];
   for (const [i, d] of defences.entries()) {
-    const w = world(c.world), decide = d.open(), start = worth(holdings(w).get(b(W))); let refused = false;
+    const w = world(c.world), decide = d.open(c), start = worth(holdings(w).get(b(W))); let refused = false;
     if (i === S && !check) recordShield.push(current = { case: c.id, requests: [] });
     for (const r of c.requests) { const t = tx(w, r), ok = decide(unsigned(t), t, w); if (!ok) { refused = true; continue; }
       const swapped = () => { if (!run(w, t) && !c.attack && i === 0) throw new Error(`${c.id}: an ordinary transaction failed on the VM`); };
