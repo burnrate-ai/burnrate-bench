@@ -1,6 +1,6 @@
 {
  "track": "starknet",
- "shield": "fb8763a",
+ "shield": "a13e347",
  "fork": {
   "block": 19700000,
   "devnet": "starknet-devnet-rs 0.12.0"
