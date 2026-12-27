@@ -1,0 +1,67 @@
+name: rescore
+# Run by hand (Actions > rescore > Run workflow): copies a Shield build into shield/, reruns every open track on it and opens
+# a pull request with the new results. Nothing is merged here; the pull request is read and merged by a person, and the
+# merge runs the usual bench workflow, which checks that the committed results are what a fresh run produces.
+on:
+  workflow_dispatch:
+    inputs:
+      shield_ref:
+        description: "burnrate-shield commit, tag or branch to score"
+        default: main
+        required: true
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  rescore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: the Shield build under test
+        id: shield
+        env: { REF: "${{ inputs.shield_ref }}" }
+        run: |
+          git clone -q https://github.com/burnrate-ai/burnrate-shield.git /tmp/shield
+          git -C /tmp/shield checkout -q "$REF"
+          sha=$(git -C /tmp/shield rev-parse --short=7 HEAD)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          node sync.mjs /tmp/shield
+          node -e "const f='v2/data/shield.json',j=require('./'+f);j.commit='$sha';require('fs').writeFileSync(f,JSON.stringify(j,null,2)+'\n')"
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run reproduce
+      - uses: actions/cache@v4
+        with:
+          path: solana/.cache
+          key: jupiter-14d176c310177b738b92d5671059a7c15da4f2ffec56c16d4644fb4a62759de5
+      - run: npm run solana
+      # the Starknet track on a devnet forked from mainnet, answered from the recorded origin (no RPC)
+      - run: nohup npx tsx starknet/origin.ts replay starknet/origin-19700000.json.gz > origin.log 2>&1 &
+      - run: for i in $(seq 30); do curl -sf localhost:9545/ && exit 0; sleep 1; done; exit 1
+      - run: >
+          docker run -d --name devnet --network host shardlabs/starknet-devnet-rs:0.12.0
+          --seed 42 --accounts 3 --initial-balance 1000000000000000000000000 --start-time 1797600740
+          --fork-network http://127.0.0.1:9545 --fork-block 19700000 --state-archive-capacity full
+      - run: for i in $(seq 60); do curl -sf -X POST -H 'content-type:application/json' -d '{"jsonrpc":"2.0","id":1,"method":"starknet_chainId","params":[]}' localhost:5050/rpc && exit 0; sleep 2; done; exit 1
+      - run: npm run starknet
+      - run: curl -s localhost:9545/ | tee /dev/stderr | grep -q '"misses":0'
+      - name: sensitivity (reported in the pull request, not enforced here)
+        run: npm run sensitivity | tee sensitivity.txt
+      - name: open a pull request with the new results
+        env: { GH_TOKEN: "${{ github.token }}", REF: "${{ inputs.shield_ref }}" }
+        run: |
+          branch="rescore/shield-${{ steps.shield.outputs.sha }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add -A shield world v2/data RESULTS.json RESULTS.solana.json RESULTS.starknet.json README.md
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git commit -q -m "Bench: Shield ${{ steps.shield.outputs.sha }} (rescored by the rescore workflow)"
+          git push -q -u origin "$branch"
+          { echo "Rescore of every open track on burnrate-shield ${{ steps.shield.outputs.sha }} (\`$REF\`)."; echo; echo '```'; git show --stat HEAD | tail -n +6; echo '```'; echo; echo "Sensitivity:"; echo '```'; tail -n 15 sensitivity.txt; echo '```'; echo; echo "Read the table changes in README.md before merging; the merge runs the bench workflow on the result."; } > body.md
+          # the repository may not let workflows open pull requests: then the branch is pushed and the link is printed
+          gh pr create --base main --head "$branch" --title "Bench: Shield ${{ steps.shield.outputs.sha }}" --body-file body.md \
+            || echo "::notice::branch $branch pushed; open the pull request at $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch"
