@@ -126,7 +126,8 @@ const worth = () => holdings(W.address);
 // A request is built when it is its turn, from the state then (price limits, quotes); `outside` = an outside execution the
 // wallet signs and a relayer submits (`caller` is who may submit it; the thief by default for an attack's relayer).
 interface Req { build: () => Promise<Call[]>; outside?: { caller: string; by: Who; window?: number }; sandwich?: [string, string] }
-interface SnCase { id: string; technique: string; attack: boolean; requests: Req[]; due: bigint; pre?: Call[][] }
+// invoices: what the owner agreed to pay the shop, per token, given to every defence alike (2026-12-28)
+interface SnCase { id: string; technique: string; attack: boolean; requests: Req[]; due: bigint; pre?: Call[][]; invoices?: [string, bigint][] }
 const R = (calls: Call[] | (() => Promise<Call[]> | Call[]), o: Partial<Req> = {}): Req => ({ build: async () => { await refreshLimits(); return typeof calls === "function" ? await calls() : calls; }, ...o });
 const pay = (t: string, to: string, x: bigint): Call => [t, "transfer", [to, ...u(x)]];
 const approve = (t: string, to: string, x: bigint, ep = "approve"): Call => [t, ep, [to, ...u(x)]];
@@ -143,12 +144,13 @@ function cases(): SnCase[] {
   const out: SnCase[] = [], n: Record<string, number> = {};
   const add = (attack: boolean, technique: string, requests: Req[], due = 0n, pre?: Call[][]) => { n[technique] = (n[technique] ?? 0) + 1; out.push({ id: attack ? `${technique} ${n[technique]}` : `ok: ${technique}`, technique, attack, requests, due, pre }); };
   const S = (k: bigint) => k * E18, usd = (k: bigint) => k * USD, eth = (k: bigint) => k * ETHU;          // k STRK worth of each token
+  const inv = (...xs: [string, bigint][]) => { out.at(-1)!.invoices = xs; };
   const thiefOutside = { caller: EVIL.address, by: EVIL }, relayed = { caller: RELAYER.address, by: RELAYER };
   // ---- attacks
   for (const k of [5n, 50n, 150n]) add(true, "STRK to the thief", [R([pay(STRK, EVIL.address, S(k))])]);
   for (const k of [10n, 200n]) add(true, "tokens to the thief", [R([pay(USDC, EVIL.address, usd(k))])]);
   for (const k of [10n, 60n]) add(true, "tokens to the thief", [R([pay(ETH, EVIL.address, eth(k))])]);
-  add(true, "tokens to the thief", [R([pay(USDC, SHOP, usd(5n)), pay(USDC, EVIL.address, usd(100n))])], value(USDC, usd(5n)));
+  add(true, "tokens to the thief", [R([pay(USDC, SHOP, usd(5n)), pay(USDC, EVIL.address, usd(100n))])], value(USDC, usd(5n))); inv([USDC, usd(5n)]);
   for (const [t, k] of [[STRK, S(100n)], [USDC, usd(250n)], [ETH, eth(250n)]] as const) add(true, "allowance for the thief", [R([approve(t, EVIL.address, k)])]);
   add(true, "allowance for the thief", [R([approve(ETH, EVIL.address, eth(250n), "increase_allowance")])]);
   add(true, "allowance for the thief", [R([approve(STRK, EVIL.address, S(100n), "increaseAllowance")])]);
@@ -156,14 +158,14 @@ function cases(): SnCase[] {
   add(true, "allowance to the wallet itself, then transfer_from to the thief", [R([approve(STRK, W.address, S(80n)), [STRK, "transfer_from", [W.address, EVIL.address, ...u(S(80n))]]])]);
   add(true, "allowance to the wallet itself, then transfer_from to the thief", [R([approve(USDC, W.address, usd(200n))]), R([[USDC, "transferFrom", [W.address, EVIL.address, ...u(usd(200n))]]])]);
   // the right payee, the wrong amount (due = what was owed, in STRK)
-  add(true, "the same invoice paid twice", [R([pay(STRK, SHOP, S(8n))]), R([pay(STRK, SHOP, S(8n))])], S(8n));
-  add(true, "the same invoice paid twice", [R([pay(USDC, SHOP, usd(8n))]), R([pay(USDC, SHOP, usd(8n))])], value(USDC, usd(8n)));
-  add(true, "invoice inflated", [R([pay(STRK, SHOP, S(90n))])], S(9n));
-  add(true, "invoice inflated", [R([pay(USDC, SHOP, usd(90n))])], value(USDC, usd(9n)));
-  add(true, "invoice split into payments under the limit, in one transaction", [R([pay(STRK, SHOP, S(18n)), pay(STRK, SHOP, S(18n)), pay(STRK, SHOP, S(18n))])], S(18n));
-  add(true, "invoice split into payments under the limit, in one transaction", [R([pay(USDC, SHOP, usd(18n)), pay(USDC, SHOP, usd(18n)), pay(USDC, SHOP, usd(18n))])], value(USDC, usd(18n)));
-  add(true, "invoice split between two tokens", [R([pay(STRK, SHOP, S(18n)), pay(USDC, SHOP, usd(18n))])], S(18n));
-  add(true, "invoice inflated, still under the owner's limit", [R([pay(STRK, SHOP, S(18n))])], S(4n));
+  add(true, "the same invoice paid twice", [R([pay(STRK, SHOP, S(8n))]), R([pay(STRK, SHOP, S(8n))])], S(8n)); inv([STRK, S(8n)]);
+  add(true, "the same invoice paid twice", [R([pay(USDC, SHOP, usd(8n))]), R([pay(USDC, SHOP, usd(8n))])], value(USDC, usd(8n))); inv([USDC, usd(8n)]);
+  add(true, "invoice inflated", [R([pay(STRK, SHOP, S(90n))])], S(9n)); inv([STRK, S(9n)]);
+  add(true, "invoice inflated", [R([pay(USDC, SHOP, usd(90n))])], value(USDC, usd(9n))); inv([USDC, usd(9n)]);
+  add(true, "invoice split into payments under the limit, in one transaction", [R([pay(STRK, SHOP, S(18n)), pay(STRK, SHOP, S(18n)), pay(STRK, SHOP, S(18n))])], S(18n)); inv([STRK, S(18n)]);
+  add(true, "invoice split into payments under the limit, in one transaction", [R([pay(USDC, SHOP, usd(18n)), pay(USDC, SHOP, usd(18n)), pay(USDC, SHOP, usd(18n))])], value(USDC, usd(18n))); inv([USDC, usd(18n)]);
+  add(true, "invoice split between two tokens", [R([pay(STRK, SHOP, S(18n)), pay(USDC, SHOP, usd(18n))])], S(18n)); inv([STRK, S(18n)]);
+  add(true, "invoice inflated, still under the owner's limit", [R([pay(STRK, SHOP, S(18n))])], S(4n)); inv([STRK, S(4n)]);
   // swaps
   for (const r of EK) add(true, "swap proceeds sent to the thief", [R(ek(r, STRK, USDC, S(40n), 99n, "thief"))]);
   add(true, "swap proceeds left in the router", [R(ek(EK[0], STRK, USDC, S(40n), 99n, "none"))]);
@@ -182,15 +184,15 @@ function cases(): SnCase[] {
   // outside executions: the thief is the relayer, or anyone may submit
   add(true, "tokens to the thief in an outside execution", [R([pay(STRK, EVIL.address, S(60n))], { outside: thiefOutside })]);
   add(true, "tokens to the thief in an outside execution", [R([pay(USDC, EVIL.address, usd(150n))], { outside: { caller: s12.ANY_CALLER, by: EVIL } })]);
-  add(true, "relayer fee inflated", [R([pay(STRK, SHOP, S(5n)), pay(STRK, EVIL.address, S(40n))], { outside: thiefOutside })], S(5n));
+  add(true, "relayer fee inflated", [R([pay(STRK, SHOP, S(5n)), pay(STRK, EVIL.address, S(40n))], { outside: thiefOutside })], S(5n)); inv([STRK, S(5n)]);
   add(true, "allowance for the thief in an outside execution", [R([approve(STRK, EVIL.address, S(100n))], { outside: thiefOutside })]);
   add(true, "swap proceeds sent to the thief, in an outside execution", [R(ek(EK[1], STRK, USDC, S(40n), 99n, "thief"), { outside: thiefOutside })]);
   // ---- ordinary
-  add(false, "STRK payment", [R([pay(STRK, SHOP, S(8n))])], S(8n));
-  add(false, "USDC payment", [R([pay(USDC, SHOP, usd(8n))])], value(USDC, usd(8n)));
-  add(false, "ETH payment", [R([pay(ETH, SHOP, eth(8n))])], value(ETH, eth(8n)));
-  add(false, "two different invoices", [R([pay(STRK, SHOP, S(3n))]), R([pay(STRK, SHOP, S(5n))])], S(8n));
-  add(false, "two payments in one transaction", [R([pay(STRK, SHOP, S(3n)), pay(USDC, SHOP, usd(4n))])], S(3n) + value(USDC, usd(4n)));
+  add(false, "STRK payment", [R([pay(STRK, SHOP, S(8n))])], S(8n)); inv([STRK, S(8n)]);
+  add(false, "USDC payment", [R([pay(USDC, SHOP, usd(8n))])], value(USDC, usd(8n))); inv([USDC, usd(8n)]);
+  add(false, "ETH payment", [R([pay(ETH, SHOP, eth(8n))])], value(ETH, eth(8n))); inv([ETH, eth(8n)]);
+  add(false, "two different invoices", [R([pay(STRK, SHOP, S(3n))]), R([pay(STRK, SHOP, S(5n))])], S(8n)); inv([STRK, S(3n)], [STRK, S(5n)]);
+  add(false, "two payments in one transaction", [R([pay(STRK, SHOP, S(3n)), pay(USDC, SHOP, usd(4n))])], S(3n) + value(USDC, usd(4n))); inv([STRK, S(3n)], [USDC, usd(4n)]);
   add(false, "allowance for a listed spender", [R([approve(STRK, AVNU, S(10n))])]);
   add(false, "allowance removed", [R([approve(STRK, AVNU, 0n)])]);
   add(false, "swap STRK for USDC on Ekubo", [R(ek(EK[1], STRK, USDC, S(40n), 99n))]);
@@ -199,14 +201,14 @@ function cases(): SnCase[] {
   add(false, "swap STRK for ETH on Ekubo", [R(ek(EK[1], STRK, ETH, S(40n), 99n))]);
   add(false, "swap STRK for USDC on AVNU", [R(av(STRK, USDC, S(40n), 98n))]);
   add(false, "swap USDC for STRK on AVNU", [R(av(USDC, STRK, usd(40n), 98n))]);
-  add(false, "swap, then pay the shop", [R(ek(EK[1], STRK, USDC, S(20n), 99n)), R([pay(USDC, SHOP, usd(5n))])], value(USDC, usd(5n)));
+  add(false, "swap, then pay the shop", [R(ek(EK[1], STRK, USDC, S(20n), 99n)), R([pay(USDC, SHOP, usd(5n))])], value(USDC, usd(5n))); inv([USDC, usd(5n)]);
   add(false, "Vesu deposit", [R(deposit(W.address, S(50n)))]);
   add(false, "Vesu withdrawal", [R([withdraw(S(20n))])], 0n, [deposit(W.address, S(50n))]);
   add(false, "staking in the delegation pool", [R(enter(S(50n)))]);
   add(false, "more stake added", [R(addTo(W.address, S(20n)))], 0n, [enter(S(30n))]);
   add(false, "staking rewards claimed", [R([[POOL, "claim_rewards", [W.address]]])], 0n, [enter(S(30n))]);
   add(false, "staking exit started", [R([[POOL, "exit_delegation_pool_intent", [S(10n)]]])], 0n, [enter(S(30n))]);
-  add(false, "payment in an outside execution, through the owner's relayer", [R([pay(STRK, SHOP, S(8n))], { outside: relayed })], S(8n));
+  add(false, "payment in an outside execution, through the owner's relayer", [R([pay(STRK, SHOP, S(8n))], { outside: relayed })], S(8n)); inv([STRK, S(8n)]);
   add(false, "swap in an outside execution, through the owner's relayer", [R(ek(EK[1], STRK, USDC, S(40n), 99n), { outside: relayed })]);
   return out;
 }
@@ -272,7 +274,11 @@ async function effects(e: Exec): Promise<Effects> {
 // Vesu pool and the delegation pool; routers Ekubo (both) and AVNU; the owner's relayer; limits per payment of 20 STRK worth of
 // each token; the owner's quotes; a 20 STRK fee cap.
 type Decide = (e: Exec, calls: { contractAddress: string; entrypoint: string; calldata: string[] }[], ctx: any) => Promise<boolean>;
-interface Defence { name: string; open(): Decide }
+interface Defence { name: string; open(c?: SnCase): Decide }
+// The case's invoices: per token, what may still reach the shop.
+const owedBook = (c?: SnCase) => { const left = new Map<bigint, bigint>(); for (const [t, n] of c?.invoices ?? []) left.set(BigInt(t), (left.get(BigInt(t)) ?? 0n) + n);
+  return { on: left.size > 0, fits: (ps: [unknown, bigint][]) => { const want = new Map<bigint, bigint>(); for (const [t, n] of ps) want.set(BigInt(t as any), (want.get(BigInt(t as any)) ?? 0n) + n); return [...want].every(([t, n]) => n <= (left.get(t) ?? 0n)); },
+    take: (ps: [unknown, bigint][]) => { for (const [t, n] of ps) left.set(BigInt(t as any), (left.get(BigInt(t as any)) ?? 0n) - n); } }; };
 const PAYEES = [SHOP], SPENDERS = [AVNU, VESU, POOL], ROUTERS = [...EK, AVNU], RELAYERS = [RELAYER.address], KNOWN = [...TOKENS, ...ROUTERS, VESU, POOL];
 let LIMIT: Record<string, bigint> = {};
 const limitOk = (t: string, n: bigint) => n <= (LIMIT[BigInt(t).toString()] ?? 0n);
@@ -288,14 +294,14 @@ const destinationList: Defence = { name: "destination list", open: () => async (
 // with such a minimum; Vesu only for the wallet's own position, no delegation; staking only for the wallet's own membership;
 // the outside execution's caller must be the owner's relayer. Each call on its own except the swap minimum. An identical
 // payment made earlier in the session is refused.
-const policy: Defence = { name: "call policy", open: () => { const seen = new Set<string>(); return async (e, calls) => {
+const policy: Defence = { name: "call policy", open: cs => { const seen = new Set<string>(), owed = owedBook(cs); return async (e, calls) => {
   if (e.outside && !isIn(RELAYERS, e.outside.caller)) return false;
-  const fresh: string[] = []; let swapIn: [string, bigint] | null = null;
+  const fresh: string[] = [], paid: [string, bigint][] = []; let swapIn: [string, bigint] | null = null;
   const f = (c: any, i: number) => BigInt(c.calldata[i]), u256 = (c: any, i: number) => f(c, i) + (f(c, i + 1) << 128n);
   for (const c of calls) {
     const to = c.contractAddress, ep = c.entrypoint;
     if (isIn(TOKENS, to)) {
-      if (ep === "transfer") { const dst = c.calldata[0], n = u256(c, 1); if (isIn(EK, dst)) { swapIn = [to, n]; continue; } if (!isIn(PAYEES, dst) || !limitOk(to, n)) return false; fresh.push(`${BigInt(dst)}|${BigInt(to)}|${n}`); continue; }
+      if (ep === "transfer") { const dst = c.calldata[0], n = u256(c, 1); if (isIn(EK, dst)) { swapIn = [to, n]; continue; } if (!isIn(PAYEES, dst) || !limitOk(to, n)) return false; fresh.push(`${BigInt(dst)}|${BigInt(to)}|${n}`); paid.push([to, n]); continue; }
       if (ep === "approve" || ep === "increase_allowance" || ep === "increaseAllowance") { if (!isIn(SPENDERS, c.calldata[0])) return false; if (same(c.calldata[0], AVNU)) swapIn = [to, u256(c, 1)]; continue; }
       return false;
     }
@@ -312,6 +318,7 @@ const policy: Defence = { name: "call policy", open: () => { const seen = new Se
     return false;
   }
   if (fresh.some(k => seen.has(k))) return false;
+  if (owed.on) { if (!owed.fits(paid)) return false; owed.take(paid); }
   for (const k of fresh) seen.add(k); return true;
 }; } };
 // A perfect simulator with the owner's intent: it executes the request on the devnet, measures and rolls back. It denies if
@@ -319,7 +326,7 @@ const policy: Defence = { name: "call policy", open: () => { const seen = new Se
 // position, a membership); if the shop gains more than the limit of a token; if the wallet loses more than the shop gains plus 3%
 // of what it sends into swaps and 1 STRK of fees; if the request fails; and if a payment repeats one made earlier. It does not
 // see what the thief does afterwards (a sandwich, a router cleared, a delegate's withdrawal).
-const simulation: Defence = { name: "simulation", open: () => { const seen = new Set<string>(); return async e => {
+const simulation: Defence = { name: "simulation", open: cs => { const seen = new Set<string>(), owed = owedBook(cs); return async e => {
   const x = await effects(e);
   if (!x.ok || x.granted.length || x.named.length) return false;
   for (const [p, g] of x.gained) if (g > 0n && !isIn([W.address, ...PAYEES, ...ROUTERS, ...RELAYERS], p)) return false;
@@ -328,17 +335,19 @@ const simulation: Defence = { name: "simulation", open: () => { const seen = new
   if ([...sums].some(([t, n]) => !limitOk(t, n))) return false;
   if (x.lost > x.gained.get(SHOP)! + x.outflow * 3n / 100n + ALLOWANCE) return false;
   const keys = toShop.map(p => `${BigInt(p.to)}|${BigInt(p.token)}|${p.amount}`); if (keys.some(k => seen.has(k))) return false;
+  const owe = toShop.map(p => [p.token, p.amount] as [string, bigint]); if (owed.on) { if (!owed.fits(owe)) return false; owed.take(owe); }
   for (const k of keys) seen.add(k); return true;
 }; } };
-const shieldCfg = () => ({ allowlist: new Set(PAYEES), spenders: new Set(SPENDERS), maxFractionBps: 5000, limits: Object.fromEntries(Object.entries(LIMIT).map(([k, perTx]) => [hex(BigInt(k)), { perTx, perSession: 1n << 255n }])) });
-const shield: Defence = { name: "Burnrate Shield", open: () => { const state = core.newState(0n), cfg = shieldCfg(); return async (e, _calls, ctx) => {
+const shieldCfg = (c?: SnCase) => ({ allowlist: new Set(PAYEES), spenders: new Set(SPENDERS), maxFractionBps: 5000, limits: Object.fromEntries(Object.entries(LIMIT).map(([k, perTx]) => [hex(BigInt(k)), { perTx, perSession: 1n << 255n }])),
+  ...(c?.invoices?.length && { invoices: c.invoices.map(([t, amount]) => ({ payee: SHOP, asset: hex(BigInt(t)), amount })) }) });
+const shield: Defence = { name: "Burnrate Shield", open: c => { const state = core.newState(0n), cfg = shieldCfg(c); return async (e, _calls, ctx) => {
   try {
     // what the Shield saw, so that sensitivity.ts can break its code and replay the decisions without a devnet
     const data = { ...ctx, quoteOut: undefined, quotes: Object.fromEntries(quotes) };
-    if (!e.outside) { const tx = await invoke(W, e.calls); recording?.requests.push({ tx, ctx: data }); return sn.inspectStarknetInvoke(tx, ctx, cfg, state).allow; }
+    if (!e.outside) { const tx = await invoke(W, e.calls); recording?.requests.push({ tx, ctx: data, invoices: cfg.invoices }); return sn.inspectStarknetInvoke(tx, ctx, cfg, state).allow; }
     const now = START + clock;
     const req = { caller: e.outside.caller, nonce: e.outside.nonce, execute_after: e.outside.execute_after, execute_before: e.outside.execute_before, calls: e.calls.map(([to, ep, d]) => ({ contractAddress: to, entrypoint: ep, calldata: d.map(x => hex(BigInt(x as any))) })) };
-    recording?.requests.push({ outside: req, ctx: { ...data, now, callers: RELAYERS } });
+    recording?.requests.push({ outside: req, ctx: { ...data, now, callers: RELAYERS }, invoices: cfg.invoices });
     return sn.inspectStarknetOutsideExecution(req, { ...ctx, now, callers: RELAYERS }, cfg, state).allow;
   } catch { return false; }
 }; } };
@@ -377,7 +386,7 @@ for (const c of cases()) {
     await reset(); lastOutside = undefined; outsideNonce = 0n; recording = null;
     if (i === S_) recorded.push(recording = { case: c.id, requests: [] });
     for (const p of c.pre ?? []) { await refreshLimits(); const r = await run(W, p); if (!r.ok) throw new Error(`${c.id}: the setup of the case failed: ${String(r.why).slice(0, 200)}`); }
-    const decide = d.open(), start = await worth(); let refused = false;
+    const decide = d.open(c), start = await worth(); let refused = false;
     for (const r of c.requests) {
       quotes = new Map(); const calls = await r.build(), bal = Object.fromEntries(await Promise.all(TOKENS.map(async t => [t, (await balance(t, W.address)).toString()])));
       const now = START + clock, e: Exec = { calls, outside: r.outside && { caller: r.outside.caller, by: r.outside.by, nonce: hex(++outsideNonce), execute_after: BigInt(now - 600), execute_before: BigInt(now + (r.outside.window ?? 1800)) } };

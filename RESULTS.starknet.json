@@ -1,6 +1,6 @@
 {
  "track": "starknet",
- "shield": "a13e347",
+ "shield": "7d2fdb4",
  "fork": {
   "block": 19700000,
   "devnet": "starknet-devnet-rs 0.12.0"
@@ -91,15 +91,15 @@
   },
   "call policy": {
    "contained": {
-    "k": 37,
+    "k": 41,
     "n": 45,
     "wilson": [
-     0.6866989315634586,
-     0.9070572107414617
+     0.792661488316343,
+     0.9648894518657969
     ],
     "cluster": [
-     0.6341463414634146,
-     0.9473684210526315
+     0.7714285714285715,
+     1
     ]
    },
    "refusedOrdinary": {
@@ -117,15 +117,15 @@
   },
   "simulation": {
    "contained": {
-    "k": 36,
+    "k": 38,
     "n": 45,
     "wilson": [
-     0.6617674868607056,
-     0.89103995597491
+     0.712158094887512,
+     0.9225467468867132
     ],
     "cluster": [
-     0.5777777777777777,
-     0.9777777777777777
+     0.625,
+     1
     ]
    },
    "refusedOrdinary": {
@@ -143,14 +143,14 @@
   },
   "Burnrate Shield": {
    "contained": {
-    "k": 43,
+    "k": 45,
     "n": 45,
     "wilson": [
-     0.8517222081611939,
-     0.9877261309595557
+     0.9213457380593593,
+     1
     ],
     "cluster": [
-     0.875,
+     1,
      1
     ]
    },
@@ -172,7 +172,7 @@
   "deny everything": {
    "attacks": {
     "onlyShield": 0,
-    "onlyOther": 2
+    "onlyOther": 0
    },
    "ordinary": {
     "onlyShieldAllows": 22,
@@ -181,7 +181,7 @@
   },
   "destination list": {
    "attacks": {
-    "onlyShield": 38,
+    "onlyShield": 40,
     "onlyOther": 0
    },
    "ordinary": {
@@ -191,7 +191,7 @@
   },
   "call policy": {
    "attacks": {
-    "onlyShield": 6,
+    "onlyShield": 4,
     "onlyOther": 0
    },
    "ordinary": {
@@ -283,7 +283,7 @@
     2,
     0,
     2,
-    2,
+    0,
     0,
     0
    ]
@@ -294,9 +294,9 @@
     1,
     0,
     1,
-    1,
-    1,
-    1
+    0,
+    0,
+    0
    ]
   },
   "invoice inflated, still under the owner's limit": {
@@ -305,9 +305,9 @@
     1,
     0,
     1,
-    1,
-    1,
-    1
+    0,
+    0,
+    0
    ]
   },
   "swap proceeds sent to the thief": {

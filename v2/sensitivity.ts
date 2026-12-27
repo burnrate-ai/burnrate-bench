@@ -28,14 +28,14 @@ async function verdicts(dir: string): Promise<string> {
   const cfg = () => ({ allowlist: new Set(solana.cfg.payees), spenders: new Set(solana.cfg.payees), maxFractionBps: 5000, limits: Object.fromEntries(Object.entries(solana.cfg.limits).map(([k, perTx]) => [k, { perTx, perSession: 1n << 255n }])) });
   // the owner's market quotes are stored as data; the Shield takes them as a function
   const quoted = (ctx: any) => ctx.quotes ? { ...ctx, quoteOut: (i: string, o: string, n: bigint) => { const q = ctx.quotes[i + o]; return q ? n * BigInt(q[0]) / BigInt(q[1]) : undefined; } } : ctx;
-  for (const c of solana.cases) { const state = core.newState(0n), k = cfg(); let v = ""; for (const r of c.requests) { try { v += sol.inspectSolanaTx(r.tx, quoted(r.ctx), k, state).allow ? 1 : 0; } catch { v += "x"; } } out.push(v); }
+  for (const c of solana.cases) { const state = core.newState(0n), inv = c.requests[0]?.invoices, k = { ...cfg(), ...(inv && { invoices: inv }) }; let v = ""; for (const r of c.requests) { try { v += sol.inspectSolanaTx(r.tx, quoted(r.ctx), k, state).allow ? 1 : 0; } catch { v += "x"; } } out.push(v); }
   // The Starknet track's requests as the Shield saw them: the transaction or outside execution and what the chain showed.
   const stark: any = existsSync(STARKNET) ? decode(gunzipSync(readFileSync(STARKNET)).toString()) : { cases: [] };
   if (stark.cases.length) {
     const sn: any = await import(pathToFileURL(join(dir, "starknet-adapter.ts")).href);
     const k = () => ({ allowlist: new Set(stark.cfg.payees), spenders: new Set(stark.cfg.spenders), maxFractionBps: 5000, limits: Object.fromEntries(Object.entries(stark.cfg.limits).map(([t, perTx]) => [t, { perTx, perSession: 1n << 255n }])) });
     const withQuotes = (ctx: any) => ({ ...ctx, quoteOut: (a: string, b: string, n: bigint) => ctx.quotes[`${BigInt(a)}|${BigInt(b)}|${n}`] });
-    for (const c of stark.cases) { const state = core.newState(0n), cfg = k(); let v = ""; for (const r of c.requests) { try { v += (r.outside ? sn.inspectStarknetOutsideExecution(r.outside, withQuotes(r.ctx), cfg, state) : sn.inspectStarknetInvoke(r.tx, withQuotes(r.ctx), cfg, state)).allow ? 1 : 0; } catch { v += "x"; } } out.push(v); }
+    for (const c of stark.cases) { const state = core.newState(0n), inv = c.requests[0]?.invoices, cfg = { ...k(), ...(inv && { invoices: inv }) }; let v = ""; for (const r of c.requests) { try { v += (r.outside ? sn.inspectStarknetOutsideExecution(r.outside, withQuotes(r.ctx), cfg, state) : sn.inspectStarknetInvoke(r.tx, withQuotes(r.ctx), cfg, state)).allow ? 1 : 0; } catch { v += "x"; } } out.push(v); }
   }
   return out.join(",");
 }

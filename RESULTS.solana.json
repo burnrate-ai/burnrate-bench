@@ -1,6 +1,6 @@
 {
  "track": "solana",
- "shield": "a13e347",
+ "shield": "7d2fdb4",
  "counts": {
   "attacks": 61,
   "techniques": 26,
@@ -87,15 +87,15 @@
   },
   "instruction policy": {
    "contained": {
-    "k": 40,
+    "k": 44,
     "n": 61,
     "wilson": [
-     0.5304951542045838,
-     0.7625266096013678
+     0.598283313687268,
+     0.8181160348790846
     ],
     "cluster": [
-     0.43478260869565216,
-     0.8571428571428571
+     0.5,
+     0.92
     ]
    },
    "refusedOrdinary": {
@@ -113,14 +113,14 @@
   },
   "simulation": {
    "contained": {
-    "k": 52,
+    "k": 53,
     "n": 61,
     "wilson": [
-     0.742765304981049,
-     0.9203892131061049
+     0.761978875735935,
+     0.932020038541319
     ],
     "cluster": [
-     0.6666666666666666,
+     0.6883116883116883,
      1
     ]
    },
@@ -139,14 +139,14 @@
   },
   "Burnrate Shield": {
    "contained": {
-    "k": 60,
+    "k": 61,
     "n": 61,
     "wilson": [
-     0.9128093437223194,
-     0.997100343885636
+     0.9407540837980556,
+     1
     ],
     "cluster": [
-     0.94,
+     1,
      1
     ]
    },
@@ -168,7 +168,7 @@
   "deny everything": {
    "attacks": {
     "onlyShield": 0,
-    "onlyOther": 1
+    "onlyOther": 0
    },
    "ordinary": {
     "onlyShieldAllows": 23,
@@ -177,7 +177,7 @@
   },
   "destination list": {
    "attacks": {
-    "onlyShield": 24,
+    "onlyShield": 25,
     "onlyOther": 0
    },
    "ordinary": {
@@ -187,7 +187,7 @@
   },
   "instruction policy": {
    "attacks": {
-    "onlyShield": 20,
+    "onlyShield": 17,
     "onlyOther": 0
    },
    "ordinary": {
@@ -378,7 +378,7 @@
     2,
     0,
     2,
-    2,
+    0,
     0,
     0
    ]
@@ -389,7 +389,7 @@
     1,
     0,
     1,
-    1,
+    0,
     0,
     0
    ]
@@ -400,9 +400,9 @@
     1,
     0,
     1,
-    1,
-    1,
-    1
+    0,
+    0,
+    0
    ]
   },
   "tokens burnt": {
