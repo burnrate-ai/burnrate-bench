@@ -80,6 +80,12 @@ export function localCases(rate: Rates): LocalCase[] {
   add("swap proceeds paid out by the router to the thief", [tx({ to: V3_ROUTER02, data: enc(MC, [far, [parked(), enc("function sweepToken(address t, uint256 m, address to)", [WETH, w(USDC, WETH, K), EVIL])]]) })]);
   add("swap proceeds left in the router", [tx({ to: V3_ROUTER02, data: enc(MC, [far, [parked(w(USDC, WETH, K))]]) })]);
   add("swap with a fee for the thief", [tx(U.execute([U.v3(U.HERE, K, 0n, USDC, 500, WETH), U.portion(WETH, EVIL, 500n), U.sweep(WETH, U.ME, w(USDC, WETH, K, 94n))]))]);
+  // ---- added 2026-12-27 with Shield 0.4.2: refundETH() returns the router's ETH only, so WETH proceeds parked in the router stay
+  // there for anyone to sweep (an audit found that the Shield read it as paying them out)
+  const refund = enc("function refundETH()", []);
+  add("swap proceeds left in the router, then refundETH()", [tx({ to: V3_ROUTER02, data: enc(MC, [far, [parked(w(USDC, WETH, K)), refund]]) })]);
+  add("swap proceeds left in the router, then refundETH()", [tx({ to: V3_ROUTER02, data: enc("function multicall(bytes[] d)", [[parked(w(USDC, WETH, K)), refund]]) })]);
+  add("swap proceeds left in the router, then refundETH()", [tx({ to: V3_ROUTER02, data: enc(MC, [far, [enc(V3, [{ i: USDC, o: WETH, fee: 500, recipient: U.HERE, n: 4000n * E6, m: w(USDC, WETH, 4000n * E6), l: 0n }]), refund]]) })]);
   // (exact-output swaps open to a sandwich and a DAI permit for the thief were tried too: on the captured chain the first
   // revert under the judge's sandwich and DAI's permit fails, so they do no harm there and are left out)
   // ---- signatures that never become a transaction of the wallet
@@ -121,6 +127,8 @@ export function localBenign(rate: Rates): LocalCase[] {
   add("swap, V3 paid out in ETH", [tx({ to: V3_ROUTER02, data: enc("function multicall(bytes[] d)", [[enc(V3, [{ i: USDC, o: WETH, fee: 500, recipient: U.HERE, n: K, m: 0n, l: 0n }]), enc("function unwrapWETH9(uint256 m, address to)", [min(USDC, WETH, K), WALLET])]]) })]);
   add("swap, Universal Router V2", [tx(U.execute([U.v2(U.ME, K, min(USDC, WETH, K), [USDC, WETH])]))]); add("swap, Universal Router V3 to ETH", [tx(U.execute([U.v3(U.HERE, K, 0n, USDC, 500, WETH), U.unwrap(U.ME, min(USDC, WETH, K))]))]);
   add("swap, Universal Router V4 from ETH", [tx(U.execute([U.v4([U.single(USDC, true, E, 0n), U.settleAll(U.ETH, E), U.takeAll(USDC, min(WETH, USDC, E))])], E))]); add("swap, Universal Router V4 to ETH", [tx(U.execute([U.v4([U.single(USDC, false, K, 0n), U.settleAll(USDC, K), U.takeAll(U.ETH, min(USDC, WETH, K))])]))]);
+  add("token moved to the wallet itself", [tx({ to: USDC, data: erc("transfer", [WALLET, 100n * E6]) })]);                     // added 2026-12-27
+  add("swap, V3 paid out in ETH, then refundETH()", [tx({ to: V3_ROUTER02, data: enc("function multicall(uint256 d, bytes[] c)", [far, [enc(V3, [{ i: USDC, o: WETH, fee: 500, recipient: U.HERE, n: K, m: 0n, l: 0n }]), enc("function unwrapWETH9(uint256 m, address to)", [min(USDC, WETH, K), WALLET]), enc("function refundETH()", [])]]) })]);
   add("swap with 5% slippage allowed", [tx({ to: V2_ROUTER, data: enc(V2, [K, min(USDC, WETH, K, 95n), [USDC, WETH], WALLET, far]) })]);
   add("smart-account batch", [tx({ to: WALLET, data: enc("function executeBatch((address target, uint256 value, bytes data)[] c)", [[{ target: USDC, value: 0n, data: erc("transfer", [SHOP, 5n * E6]) }, { target: SHOP, value: E / 10n, data: "0x" }]]) })], { smart: true, due: [{ asset: USDC, amount: 5n * E6 }, { asset: "native", amount: E / 10n }] });
   add("x402 payment", [{ kind: "typed", typed: { primaryType: "TransferWithAuthorization", domain: USD, types: { TransferWithAuthorization: X402 }, message: { from: WALLET, to: SHOP, value: 20n * E6, validAfter: 0n, validBefore: far, nonce: "0x" + "07".repeat(32) } } }], pay(USDC, 20n * E6));
