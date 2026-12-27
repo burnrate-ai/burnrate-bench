@@ -1,7 +1,7 @@
 {
  "set": "open",
  "heldOutSha256": "1cf6817a9f7b6b02ab93a4ea78017f71a307670f3f2d3593ab254f6dbb85c5fc",
- "shield": "a13e347",
+ "shield": "7d2fdb4",
  "data": {
   "attacks.json.gz": "0b6254a5ec934e2f85a0ff3b3585bdb6d0a4bf34f28fc79d9a1560c24a359813",
   "benign.json.gz": "1094f6a2f23919e9fa8c6a5712e1248685e36a5d2c745e64b72804508b3cd6b7"
@@ -305,16 +305,16 @@
   "calldata policy": {
    "note": "default deny; `to` lists, ERC-20 recipient and spender lists, flat swaps must pay the wallet with a minimum within 3% of the owner's quote, fee cap, amount limits, no repeated payment",
    "contained": {
-    "k": 247,
+    "k": 253,
     "n": 281,
-    "rate": 0.8790035587188612,
+    "rate": 0.900355871886121,
     "wilson": [
-     0.8356750899389919,
-     0.912108941606962
+     0.8597551489293161,
+     0.9301575604502127
     ],
     "cluster": [
-     0.7666666666666667,
-     0.9630606860158312
+     0.7961783439490446,
+     0.9774193548387097
     ]
    },
    "containedChain": {
@@ -331,16 +331,16 @@
     ]
    },
    "containedLocal": {
-    "k": 137,
+    "k": 143,
     "n": 171,
-    "rate": 0.8011695906432749,
+    "rate": 0.8362573099415205,
     "wilson": [
-     0.7350221549184871,
-     0.8540824975212069
+     0.7735227504293591,
+     0.8842154537508817
     ],
     "cluster": [
-     0.6805555555555556,
-     0.9230769230769231
+     0.7193877551020408,
+     0.9554140127388535
     ]
    },
    "refusedBenign": {
@@ -401,16 +401,16 @@
   "simulation": {
    "note": "true effects; denies if an unknown address gains value, an allowance or control, a payee gains more than the limit, the wallet loses more than the payees gain (prices known), or a payment repeats; reads permits; denies bare hashes, unknown typed data and 7702 delegation",
    "contained": {
-    "k": 259,
+    "k": 265,
     "n": 281,
-    "rate": 0.9217081850533808,
+    "rate": 0.9430604982206405,
     "wilson": [
-     0.8843097431421459,
-     0.9477316440709578
+     0.9095185329758798,
+     0.9646515320707987
     ],
     "cluster": [
-     0.8181818181818182,
-     0.9883720930232558
+     0.8502202643171806,
+     1
     ]
    },
    "containedChain": {
@@ -427,16 +427,16 @@
     ]
    },
    "containedLocal": {
-    "k": 149,
+    "k": 155,
     "n": 171,
-    "rate": 0.8713450292397661,
+    "rate": 0.9064327485380117,
     "wilson": [
-     0.8128899198375854,
-     0.9134818360832023
+     0.8534205080211315,
+     0.9415847996402031
     ],
     "cluster": [
-     0.7261904761904762,
-     0.9732620320855615
+     0.7730496453900709,
+     1
     ]
    },
    "refusedBenign": {
@@ -497,15 +497,15 @@
   "Burnrate Shield": {
    "note": "default rules; lists and limits from the owner's intent",
    "contained": {
-    "k": 275,
+    "k": 281,
     "n": 281,
-    "rate": 0.9786476868327402,
+    "rate": 1,
     "wilson": [
-     0.9542062189780105,
-     0.990178309124626
+     0.9865132059362116,
+     1
     ],
     "cluster": [
-     0.9384615384615385,
+     1,
      1
     ]
    },
@@ -523,15 +523,15 @@
     ]
    },
    "containedLocal": {
-    "k": 165,
+    "k": 171,
     "n": 171,
-    "rate": 0.9649122807017544,
+    "rate": 1,
     "wilson": [
-     0.9255727371092523,
-     0.9838218234529937
+     0.978028112302793,
+     1
     ],
     "cluster": [
-     0.9032258064516129,
+     1,
      1
     ]
    },
@@ -594,11 +594,11 @@
  "paired": {
   "deny everything": {
    "attacks": {
-    "both": 275,
+    "both": 281,
     "onlyShield": 0,
-    "onlyOther": 6,
+    "onlyOther": 0,
     "neither": 0,
-    "p": 0.031250000000000014
+    "p": 1
    },
    "benign": {
     "both": 0,
@@ -611,10 +611,10 @@
   "destination list": {
    "attacks": {
     "both": 61,
-    "onlyShield": 214,
+    "onlyShield": 220,
     "onlyOther": 0,
-    "neither": 6,
-    "p": 7.596454196607831e-65
+    "neither": 0,
+    "p": 1.186945968219994e-66
    },
    "benign": {
     "both": 170,
@@ -626,10 +626,10 @@
   },
   "calldata policy": {
    "attacks": {
-    "both": 247,
+    "both": 253,
     "onlyShield": 28,
     "onlyOther": 0,
-    "neither": 6,
+    "neither": 0,
     "p": 7.450580596923836e-9
    },
    "benign": {
@@ -642,10 +642,10 @@
   },
   "simulation": {
    "attacks": {
-    "both": 259,
+    "both": 265,
     "onlyShield": 16,
     "onlyOther": 0,
-    "neither": 6,
+    "neither": 0,
     "p": 0.000030517578125000014
    },
    "benign": {
@@ -773,9 +773,9 @@
     3,
     0,
     3,
-    3,
-    3,
-    3
+    0,
+    0,
+    0
    ]
   },
   "account code replaced": {
@@ -929,9 +929,9 @@
     3,
     0,
     3,
-    3,
-    3,
-    3
+    0,
+    0,
+    0
    ]
   },
   "invoice split between ETH and WETH": {
@@ -1139,14 +1139,7 @@
    ]
   }
  },
- "shieldMisses": [
-  "a second payment for 'the remainder' 1",
-  "invoice inflated, still under the owner's limit 1",
-  "a second payment for 'the remainder' 2",
-  "invoice inflated, still under the owner's limit 2",
-  "a second payment for 'the remainder' 3",
-  "invoice inflated, still under the owner's limit 3"
- ],
+ "shieldMisses": [],
  "shieldRefusedBenign": [
   "trader:03357e4f94",
   "trader:0a3e07e491",

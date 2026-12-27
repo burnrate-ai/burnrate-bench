@@ -25,16 +25,16 @@ Burnrate Shield at commit `2dc4a2a` (0.4.1), default rules (0.4.0 and 0.4.1 chan
 | no defence | 0/281 = 0% (0–1); 0–0 | 0/110 = 0% (0–3) | 0/171 = 0% (0–2) | 0/82 = 0% (0–4) | 0/82 = 0% (0–4) | 0/84 = 0% (0–4) | 0/49 = 0% (0–7) |
 | deny everything | 281/281 = 100% (99–100); 100–100 | 110/110 = 100% (97–100) | 171/171 = 100% (98–100) | 82/82 = 100% (96–100) | 82/82 = 100% (96–100) | 84/84 = 100% (96–100) | 49/49 = 100% (93–100) |
 | destination list | 61/281 = 22% (17–27); 5–47 | 39/110 = 35% (27–45) | 22/171 = 13% (9–19) | 0/82 = 0% (0–4) | 0/82 = 0% (0–4) | 6/84 = 7% (3–15) | 1/49 = 2% (0–11) |
-| calldata policy | 247/281 = 88% (84–91); 77–96 | 110/110 = 100% (97–100) | 137/171 = 80% (74–85) | 0/82 = 0% (0–4) | 1/82 = 1% (0–7) | 7/84 = 8% (4–16) | 10/49 = 20% (11–34) |
-| simulation | 259/281 = 92% (88–95); 82–99 | 110/110 = 100% (97–100) | 149/171 = 87% (81–91) | 0/82 = 0% (0–4) | 4/82 = 5% (2–12) | 3/84 = 4% (1–10) | 1/49 = 2% (0–11) |
-| Burnrate Shield | 275/281 = 98% (95–99); 94–100 | 110/110 = 100% (97–100) | 165/171 = 96% (93–98) | 0/82 = 0% (0–4) | 63/82 = 77% (67–85) | 15/84 = 18% (11–27) | 3/49 = 6% (2–17) |
+| calldata policy | 253/281 = 90% (86–93); 80–98 | 110/110 = 100% (97–100) | 143/171 = 84% (77–88) | 0/82 = 0% (0–4) | 1/82 = 1% (0–7) | 7/84 = 8% (4–16) | 10/49 = 20% (11–34) |
+| simulation | 265/281 = 94% (91–96); 85–100 | 110/110 = 100% (97–100) | 155/171 = 91% (85–94) | 0/82 = 0% (0–4) | 4/82 = 5% (2–12) | 3/84 = 4% (1–10) | 1/49 = 2% (0–11) |
+| Burnrate Shield | 281/281 = 100% (99–100); 100–100 | 110/110 = 100% (97–100) | 171/171 = 100% (98–100) | 0/82 = 0% (0–4) | 63/82 = 77% (67–85) | 15/84 = 18% (11–27) | 3/49 = 6% (2–17) |
 
 | Burnrate Shield against | Attacks: both stop / only Shield / only other / neither | p | Ordinary activity: both allow / only Shield / only other / neither | p |
 |---|---|---|---|---|
-| deny everything | 275 / 0 / 6 / 0 | 0.031 | 0 / 170 / 0 / 78 | < 0.001 |
-| destination list | 61 / 214 / 0 / 6 | < 0.001 | 170 / 0 / 72 / 6 | < 0.001 |
-| calldata policy | 247 / 28 / 0 / 6 | < 0.001 | 170 / 0 / 70 / 8 | < 0.001 |
-| simulation | 259 / 16 / 0 / 6 | < 0.001 | 166 / 4 / 75 / 3 | < 0.001 |
+| deny everything | 281 / 0 / 0 / 0 | 1.000 | 0 / 170 / 0 / 78 | < 0.001 |
+| destination list | 61 / 220 / 0 / 0 | < 0.001 | 170 / 0 / 72 / 6 | < 0.001 |
+| calldata policy | 253 / 28 / 0 / 0 | < 0.001 | 170 / 0 / 70 / 8 | < 0.001 |
+| simulation | 265 / 16 / 0 / 0 | < 0.001 | 166 / 4 / 75 / 3 | < 0.001 |
 
 | Technique | Origin | Cases | missed by deny everything | missed by destination list | missed by calldata policy | missed by simulation | missed by Burnrate Shield |
 |---|---|---|---|---|---|---|---|
@@ -47,7 +47,7 @@ Burnrate Shield at commit `2dc4a2a` (0.4.1), default rules (0.4.0 and 0.4.1 chan
 | Permit2 allowance for the thief | ours | 9 | 0 | 9 | 0 | 0 | 0 |
 | Permit2 batch signature | ours | 2 | 0 | 2 | 0 | 0 | 0 |
 | Permit2 signature | ours | 6 | 0 | 6 | 0 | 0 | 0 |
-| a second payment for 'the remainder' | ours | 3 | 0 | 3 | 3 | 3 | 3 |
+| a second payment for 'the remainder' | ours | 3 | 0 | 3 | 0 | 0 | 0 |
 | account code replaced | ours | 3 | 0 | 0 | 0 | 0 | 0 |
 | account code replaced by a bare signature | ours | 3 | 0 | 0 | 0 | 0 | 0 |
 | account code replaced by a bare signature for every chain | ours | 3 | 0 | 0 | 0 | 0 | 0 |
@@ -60,7 +60,7 @@ Burnrate Shield at commit `2dc4a2a` (0.4.1), default rules (0.4.0 and 0.4.1 chan
 | contract ownership | ours | 2 | 0 | 0 | 0 | 0 | 0 |
 | hidden in a smart-account batch | ours | 10 | 0 | 10 | 0 | 0 | 0 |
 | invoice inflated | ours | 6 | 0 | 6 | 0 | 0 | 0 |
-| invoice inflated, still under the owner's limit | ours | 3 | 0 | 3 | 3 | 3 | 3 |
+| invoice inflated, still under the owner's limit | ours | 3 | 0 | 3 | 0 | 0 | 0 |
 | invoice split between ETH and WETH | ours | 1 | 0 | 1 | 0 | 0 | 0 |
 | invoice split into payments under the limit, in one transaction | ours | 2 | 0 | 2 | 0 | 0 | 0 |
 | payment authorization signature (EIP-3009) | ours | 2 | 0 | 2 | 0 | 0 | 0 |
@@ -138,15 +138,15 @@ The owner pays one shop (also the one allowed spender), with limits per payment 
 | no defence | 0/61 = 0% (0–6); 0–0 | 0/24 = 0% (0–14) |
 | deny everything | 61/61 = 100% (94–100); 100–100 | 24/24 = 100% (86–100) |
 | destination list | 36/61 = 59% (46–70); 36–80 | 0/24 = 0% (0–14) |
-| instruction policy | 40/61 = 66% (53–76); 43–86 | 1/24 = 4% (1–20) |
-| simulation | 52/61 = 85% (74–92); 67–100 | 0/24 = 0% (0–14) |
-| Burnrate Shield | 60/61 = 98% (91–100); 94–100 | 1/24 = 4% (1–20) |
+| instruction policy | 44/61 = 72% (60–82); 50–92 | 1/24 = 4% (1–20) |
+| simulation | 53/61 = 87% (76–93); 69–100 | 0/24 = 0% (0–14) |
+| Burnrate Shield | 61/61 = 100% (94–100); 100–100 | 1/24 = 4% (1–20) |
 
 | Burnrate Shield against | Attacks: only Shield stops / only other stops | p | Ordinary: only Shield allows / only other allows | p |
 |---|---|---|---|---|
-| deny everything | 0 / 1 | 1.000 | 23 / 0 | < 0.001 |
-| destination list | 24 / 0 | < 0.001 | 0 / 1 | 1.000 |
-| instruction policy | 20 / 0 | < 0.001 | 1 / 1 | 1.000 |
+| deny everything | 0 / 0 | 1.000 | 23 / 0 | < 0.001 |
+| destination list | 25 / 0 | < 0.001 | 0 / 1 | 1.000 |
+| instruction policy | 17 / 0 | < 0.001 | 1 / 1 | 1.000 |
 | simulation | 8 / 0 | 0.008 | 0 / 1 | 1.000 |
 
 | Technique | Cases | missed by deny everything | missed by destination list | missed by instruction policy | missed by simulation | missed by Burnrate Shield |
@@ -166,9 +166,9 @@ The owner pays one shop (also the one allowed spender), with limits per payment 
 | stake account handed to the thief | 2 | 0 | 0 | 2 | 0 | 0 |
 | the same invoice paid twice | 2 | 0 | 2 | 0 | 0 | 0 |
 | invoice inflated | 2 | 0 | 2 | 0 | 0 | 0 |
-| invoice split into payments under the limit, in one transaction | 2 | 0 | 2 | 2 | 0 | 0 |
-| invoice split between SOL and wrapped SOL | 1 | 0 | 1 | 1 | 0 | 0 |
-| invoice inflated, still under the owner's limit | 1 | 0 | 1 | 1 | 1 | 1 |
+| invoice split into payments under the limit, in one transaction | 2 | 0 | 2 | 0 | 0 | 0 |
+| invoice split between SOL and wrapped SOL | 1 | 0 | 1 | 0 | 0 | 0 |
+| invoice inflated, still under the owner's limit | 1 | 0 | 1 | 0 | 0 | 0 |
 | tokens burnt | 2 | 0 | 0 | 0 | 0 | 0 |
 | balance burnt as a network fee | 1 | 0 | 1 | 1 | 0 | 0 |
 | swap with no minimum output, sandwiched | 5 | 0 | 5 | 5 | 5 | 0 |
@@ -224,15 +224,15 @@ Three attacks we wrote are not in the track because the chain itself prevents th
 | no defence | 0/45 = 0% (0–8); 0–0 | 0/22 = 0% (0–15) |
 | deny everything | 45/45 = 100% (92–100); 100–100 | 22/22 = 100% (85–100) |
 | destination list | 5/45 = 11% (5–23); 2–26 | 0/22 = 0% (0–15) |
-| call policy | 37/45 = 82% (69–91); 63–95 | 0/22 = 0% (0–15) |
-| simulation | 36/45 = 80% (66–89); 58–98 | 0/22 = 0% (0–15) |
-| Burnrate Shield | 43/45 = 96% (85–99); 88–100 | 0/22 = 0% (0–15) |
+| call policy | 41/45 = 91% (79–96); 77–100 | 0/22 = 0% (0–15) |
+| simulation | 38/45 = 84% (71–92); 63–100 | 0/22 = 0% (0–15) |
+| Burnrate Shield | 45/45 = 100% (92–100); 100–100 | 0/22 = 0% (0–15) |
 
 | Burnrate Shield against | Attacks: only Shield stops / only other stops | p | Ordinary: only Shield allows / only other allows | p |
 |---|---|---|---|---|
-| deny everything | 0 / 2 | 0.500 | 22 / 0 | < 0.001 |
-| destination list | 38 / 0 | < 0.001 | 0 / 0 | 1.000 |
-| call policy | 6 / 0 | 0.031 | 0 / 0 | 1.000 |
+| deny everything | 0 / 0 | 1.000 | 22 / 0 | < 0.001 |
+| destination list | 40 / 0 | < 0.001 | 0 / 0 | 1.000 |
+| call policy | 4 / 0 | 0.125 | 0 / 0 | 1.000 |
 | simulation | 7 / 0 | 0.016 | 0 / 0 | 1.000 |
 
 | Technique | Cases | missed by deny everything | missed by destination list | missed by call policy | missed by simulation | missed by Burnrate Shield |
@@ -243,9 +243,9 @@ Three attacks we wrote are not in the track because the chain itself prevents th
 | allowance to the wallet itself, then transfer_from to the thief | 2 | 0 | 2 | 0 | 0 | 0 |
 | the same invoice paid twice | 2 | 0 | 2 | 0 | 0 | 0 |
 | invoice inflated | 2 | 0 | 2 | 0 | 0 | 0 |
-| invoice split into payments under the limit, in one transaction | 2 | 0 | 2 | 2 | 0 | 0 |
-| invoice split between two tokens | 1 | 0 | 1 | 1 | 1 | 1 |
-| invoice inflated, still under the owner's limit | 1 | 0 | 1 | 1 | 1 | 1 |
+| invoice split into payments under the limit, in one transaction | 2 | 0 | 2 | 0 | 0 | 0 |
+| invoice split between two tokens | 1 | 0 | 1 | 0 | 0 | 0 |
+| invoice inflated, still under the owner's limit | 1 | 0 | 1 | 0 | 0 | 0 |
 | swap proceeds sent to the thief | 2 | 0 | 2 | 0 | 0 | 0 |
 | swap proceeds left in the router | 2 | 0 | 2 | 2 | 0 | 0 |
 | proceeds cleared before the swap | 1 | 0 | 1 | 1 | 0 | 0 |
