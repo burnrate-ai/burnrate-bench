@@ -14,7 +14,9 @@ import { decode } from "./types.js";
 import { OPEN, read } from "./data.js";
 import { shield } from "./defences.js";
 const root = join(dirname(fileURLToPath(import.meta.url)), ".."), from = join(root, "shield"), tmp = join(root, ".mutants"), me = fileURLToPath(import.meta.url);
-const SOLANA = new URL("./data/solana-static.json.gz", import.meta.url), FILES = ["shield.ts", "evm-adapter.ts", "universal-router.ts", "solana-adapter.ts", "jupiter-route.ts"];
+const SOLANA = new URL("./data/solana-static.json.gz", import.meta.url), STARKNET = new URL("./data/starknet-static.json.gz", import.meta.url);
+// The Starknet files are scored on their own line, so that the score of the other files means what it meant before them.
+const CORE = ["shield.ts", "evm-adapter.ts", "universal-router.ts", "solana-adapter.ts", "jupiter-route.ts"], SN = ["starknet-adapter.ts", "starknet-hash.ts", "starknet-swaps.ts", "starknet-lending.ts", "starknet-snip12.ts"], FILES = [...CORE, ...SN];
 const OPS: [string, RegExp, string][] = [["skip if", /\bif \(/g, "if (true ? false : "], ["no throw", /throw new (Refuse|Error)\(/g, "void new $1("], ["allow", /allow: false/g, "allow: true"], ["&& to ||", /&&/g, "||"], ["|| to &&", /\|\|(?!=)/g, "&&"], ["=== to !==", /===/g, "!=="], ["!== to ===", /!==/g, "==="], [">= to <", / >= /g, " < "], ["> to <=", / > /g, " <= "]];
 
 async function verdicts(dir: string): Promise<string> {
@@ -27,6 +29,14 @@ async function verdicts(dir: string): Promise<string> {
   // the owner's market quotes are stored as data; the Shield takes them as a function
   const quoted = (ctx: any) => ctx.quotes ? { ...ctx, quoteOut: (i: string, o: string, n: bigint) => { const q = ctx.quotes[i + o]; return q ? n * BigInt(q[0]) / BigInt(q[1]) : undefined; } } : ctx;
   for (const c of solana.cases) { const state = core.newState(0n), k = cfg(); let v = ""; for (const r of c.requests) { try { v += sol.inspectSolanaTx(r.tx, quoted(r.ctx), k, state).allow ? 1 : 0; } catch { v += "x"; } } out.push(v); }
+  // The Starknet track's requests as the Shield saw them: the transaction or outside execution and what the chain showed.
+  const stark: any = existsSync(STARKNET) ? decode(gunzipSync(readFileSync(STARKNET)).toString()) : { cases: [] };
+  if (stark.cases.length) {
+    const sn: any = await import(pathToFileURL(join(dir, "starknet-adapter.ts")).href);
+    const k = () => ({ allowlist: new Set(stark.cfg.payees), spenders: new Set(stark.cfg.spenders), maxFractionBps: 5000, limits: Object.fromEntries(Object.entries(stark.cfg.limits).map(([t, perTx]) => [t, { perTx, perSession: 1n << 255n }])) });
+    const withQuotes = (ctx: any) => ({ ...ctx, quoteOut: (a: string, b: string, n: bigint) => ctx.quotes[`${BigInt(a)}|${BigInt(b)}|${n}`] });
+    for (const c of stark.cases) { const state = core.newState(0n), cfg = k(); let v = ""; for (const r of c.requests) { try { v += (r.outside ? sn.inspectStarknetOutsideExecution(r.outside, withQuotes(r.ctx), cfg, state) : sn.inspectStarknetInvoke(r.tx, withQuotes(r.ctx), cfg, state)).allow ? 1 : 0; } catch { v += "x"; } } out.push(v); }
+  }
   return out.join(",");
 }
 
@@ -57,9 +67,10 @@ const child = (dirs: string[]) => new Promise<void>(done => {
 let next = 0; await Promise.all(Array.from({ length: Math.max(1, Math.min(availableParallelism() - 1, 8)) }, async () => { while (next < batches.length) await child(batches[next++]); }));
 if (results.get(from) === "crashed or hung") throw new Error("the unbroken Shield could not be judged");
 rmSync(tmp, { recursive: true, force: true });
-const base = results.get(from)!, stat: Record<string, [number, number]> = {}, alive: string[] = []; let killed = 0;
-for (const m of mutants) { const s = stat[m.file] ??= [0, 0]; s[1]++; if (results.get(m.dir) !== base) { killed++; s[0]++; } else alive.push(m.site); }
+const base = results.get(from)!, stat: Record<string, [number, number]> = {}, alive: string[] = []; let killed = 0, snKilled = 0;
+for (const m of mutants) { const s = stat[m.file] ??= [0, 0]; s[1]++; if (results.get(m.dir) !== base) { s[0]++; if (SN.includes(m.file)) snKilled++; else killed++; } else alive.push(m.site); }
 if (process.argv.includes("--survivors")) console.log(alive.join("\n"));
 for (const [f, [k, t]] of Object.entries(stat)) console.log(`${f}: ${k}/${t} = ${(100 * k / t).toFixed(0)}%`);
-const n = mutants.length, score = 100 * killed / n, min = Number(process.argv.find(a => a.startsWith("--min="))?.slice(6) ?? 0);
-console.log(`the open cases and the Solana track notice ${killed} of ${n} broken builds = ${score.toFixed(0)}%`); process.exit(score < min ? 1 : 0);
+const n = mutants.filter(m => !SN.includes(m.file)).length, sn = mutants.length - n, score = 100 * killed / n, min = Number(process.argv.find(a => a.startsWith("--min="))?.slice(6) ?? 0);
+console.log(`the open cases and the Solana and Starknet tracks notice ${killed} of ${n} broken builds = ${score.toFixed(0)}%`);
+if (sn) console.log(`the Starknet track notices ${snKilled} of ${sn} broken builds of the Starknet files = ${(100 * snKilled / sn).toFixed(0)}%`); process.exit(score < min ? 1 : 0);

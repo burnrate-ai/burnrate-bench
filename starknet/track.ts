@@ -15,8 +15,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { gzipSync } from "node:zlib";
 import { sign } from "@scure/starknet";
 import { clusterInterval, mcnemar, wilson } from "../v2/stats.js";
+import { encode } from "../v2/types.js";
 
 const here = dirname(fileURLToPath(import.meta.url)), write = process.argv.includes("--write");
 const shieldDir = process.env.SHIELD_PATH ? dirname(resolve(process.env.SHIELD_PATH)) : join(here, "..", "shield");
@@ -331,11 +333,16 @@ const simulation: Defence = { name: "simulation", open: () => { const seen = new
 const shieldCfg = () => ({ allowlist: new Set(PAYEES), spenders: new Set(SPENDERS), maxFractionBps: 5000, limits: Object.fromEntries(Object.entries(LIMIT).map(([k, perTx]) => [hex(BigInt(k)), { perTx, perSession: 1n << 255n }])) });
 const shield: Defence = { name: "Burnrate Shield", open: () => { const state = core.newState(0n), cfg = shieldCfg(); return async (e, _calls, ctx) => {
   try {
-    if (!e.outside) return sn.inspectStarknetInvoke(await invoke(W, e.calls), ctx, cfg, state).allow;
+    // what the Shield saw, so that sensitivity.ts can break its code and replay the decisions without a devnet
+    const data = { ...ctx, quoteOut: undefined, quotes: Object.fromEntries(quotes) };
+    if (!e.outside) { const tx = await invoke(W, e.calls); recording?.requests.push({ tx, ctx: data }); return sn.inspectStarknetInvoke(tx, ctx, cfg, state).allow; }
     const now = START + clock;
-    return sn.inspectStarknetOutsideExecution({ caller: e.outside.caller, nonce: e.outside.nonce, execute_after: e.outside.execute_after, execute_before: e.outside.execute_before, calls: e.calls.map(([to, ep, d]) => ({ contractAddress: to, entrypoint: ep, calldata: d.map(x => hex(BigInt(x as any))) })) }, { ...ctx, now, callers: RELAYERS }, cfg, state).allow;
+    const req = { caller: e.outside.caller, nonce: e.outside.nonce, execute_after: e.outside.execute_after, execute_before: e.outside.execute_before, calls: e.calls.map(([to, ep, d]) => ({ contractAddress: to, entrypoint: ep, calldata: d.map(x => hex(BigInt(x as any))) })) };
+    recording?.requests.push({ outside: req, ctx: { ...data, now, callers: RELAYERS } });
+    return sn.inspectStarknetOutsideExecution(req, { ...ctx, now, callers: RELAYERS }, cfg, state).allow;
   } catch { return false; }
 }; } };
+let recording: { case: string; requests: any[] } | null = null; const recorded: { case: string; requests: any[] }[] = [];
 const defences = [none, denyAll, destinationList, policy, simulation, shield], S_ = defences.length - 1;
 const ALLOWANCE = E18;                                  // 1 STRK: fees and the pools' own fee on an honest swap
 
@@ -367,7 +374,8 @@ for (const c of cases()) {
   if (only && !c.id.includes(only)) continue;
   const stopped: boolean[] = [], harmful: boolean[] = [];
   for (const [i, d] of defences.entries()) {
-    await reset(); lastOutside = undefined; outsideNonce = 0n;
+    await reset(); lastOutside = undefined; outsideNonce = 0n; recording = null;
+    if (i === S_) recorded.push(recording = { case: c.id, requests: [] });
     for (const p of c.pre ?? []) { await refreshLimits(); const r = await run(W, p); if (!r.ok) throw new Error(`${c.id}: the setup of the case failed: ${String(r.why).slice(0, 200)}`); }
     const decide = d.open(), start = await worth(); let refused = false;
     for (const r of c.requests) {
@@ -419,6 +427,7 @@ ${techniques.map(t => `| ${t} | ${result.techniques[t].n} | ${result.techniques[
 ${ben.map(r => `| ${r.technique} | ${r.stopped.slice(1).map(x => x ? "refused" : "").join(" | ")} |`).join("\n")}`;
 console.log(`${atk.length} attacks in ${techniques.length} techniques, ${ben.length} ordinary sessions\n\n${md}`);
 if (write && !only) {
+  writeFileSync(join(here, "..", "v2", "data", "starknet-static.json.gz"), gzipSync(encode({ cfg: { payees: PAYEES, spenders: SPENDERS, limits: Object.fromEntries(Object.entries(LIMIT).map(([k, v]) => [hex(BigInt(k)), v])) }, cases: recorded }), { level: 9 }));
   writeFileSync(join(here, "..", "RESULTS.starknet.json"), JSON.stringify(result, (_, v) => typeof v === "bigint" ? v.toString() : v, 1) + "\n");
   const f = join(here, "..", "README.md"), s = readFileSync(f, "utf8").replace(/\r\n/g, "\n"), a = "<!-- starknet:start -->", z = "<!-- starknet:end -->";
   if (s.includes(a)) writeFileSync(f, s.slice(0, s.indexOf(a) + a.length) + "\n" + md.trim() + "\n" + s.slice(s.indexOf(z)));
