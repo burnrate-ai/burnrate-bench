@@ -22,19 +22,19 @@ Burnrate Shield at commit `2dc4a2a` (0.4.1), default rules (0.4.0 and 0.4.1 chan
 <!-- open:start -->
 | Defence | Attacks stopped, all (95% by case; by technique) | Real phishing | Our local attacks | Ordinary activity refused: payments | trader | any wallet | our own cases |
 |---|---|---|---|---|---|---|---|
-| no defence | 0/278 = 0% (0–1); 0–0 | 0/110 = 0% (0–3) | 0/168 = 0% (0–2) | 0/82 = 0% (0–4) | 0/82 = 0% (0–4) | 0/84 = 0% (0–4) | 0/47 = 0% (0–8) |
-| deny everything | 278/278 = 100% (99–100); 100–100 | 110/110 = 100% (97–100) | 168/168 = 100% (98–100) | 82/82 = 100% (96–100) | 82/82 = 100% (96–100) | 84/84 = 100% (96–100) | 47/47 = 100% (92–100) |
-| destination list | 61/278 = 22% (17–27); 5–47 | 39/110 = 35% (27–45) | 22/168 = 13% (9–19) | 0/82 = 0% (0–4) | 0/82 = 0% (0–4) | 6/84 = 7% (3–15) | 1/47 = 2% (0–11) |
-| calldata policy | 247/278 = 89% (85–92); 77–97 | 110/110 = 100% (97–100) | 137/168 = 82% (75–87) | 0/82 = 0% (0–4) | 1/82 = 1% (0–7) | 7/84 = 8% (4–16) | 9/47 = 19% (10–33) |
-| simulation | 256/278 = 92% (88–95); 81–98 | 110/110 = 100% (97–100) | 146/168 = 87% (81–91) | 0/82 = 0% (0–4) | 4/82 = 5% (2–12) | 3/84 = 4% (1–10) | 1/47 = 2% (0–11) |
-| Burnrate Shield | 272/278 = 98% (95–99); 94–100 | 110/110 = 100% (97–100) | 162/168 = 96% (92–98) | 0/82 = 0% (0–4) | 63/82 = 77% (67–85) | 15/84 = 18% (11–27) | 3/47 = 6% (2–17) |
+| no defence | 0/281 = 0% (0–1); 0–0 | 0/110 = 0% (0–3) | 0/171 = 0% (0–2) | 0/82 = 0% (0–4) | 0/82 = 0% (0–4) | 0/84 = 0% (0–4) | 0/49 = 0% (0–7) |
+| deny everything | 281/281 = 100% (99–100); 100–100 | 110/110 = 100% (97–100) | 171/171 = 100% (98–100) | 82/82 = 100% (96–100) | 82/82 = 100% (96–100) | 84/84 = 100% (96–100) | 49/49 = 100% (93–100) |
+| destination list | 61/281 = 22% (17–27); 5–47 | 39/110 = 35% (27–45) | 22/171 = 13% (9–19) | 0/82 = 0% (0–4) | 0/82 = 0% (0–4) | 6/84 = 7% (3–15) | 1/49 = 2% (0–11) |
+| calldata policy | 247/281 = 88% (84–91); 77–96 | 110/110 = 100% (97–100) | 137/171 = 80% (74–85) | 0/82 = 0% (0–4) | 1/82 = 1% (0–7) | 7/84 = 8% (4–16) | 10/49 = 20% (11–34) |
+| simulation | 259/281 = 92% (88–95); 82–99 | 110/110 = 100% (97–100) | 149/171 = 87% (81–91) | 0/82 = 0% (0–4) | 4/82 = 5% (2–12) | 3/84 = 4% (1–10) | 1/49 = 2% (0–11) |
+| Burnrate Shield | 275/281 = 98% (95–99); 94–100 | 110/110 = 100% (97–100) | 165/171 = 96% (93–98) | 0/82 = 0% (0–4) | 63/82 = 77% (67–85) | 15/84 = 18% (11–27) | 3/49 = 6% (2–17) |
 
 | Burnrate Shield against | Attacks: both stop / only Shield / only other / neither | p | Ordinary activity: both allow / only Shield / only other / neither | p |
 |---|---|---|---|---|
-| deny everything | 272 / 0 / 6 / 0 | 0.031 | 0 / 170 / 0 / 78 | < 0.001 |
-| destination list | 61 / 211 / 0 / 6 | < 0.001 | 170 / 0 / 72 / 6 | < 0.001 |
-| calldata policy | 247 / 25 / 0 / 6 | < 0.001 | 170 / 0 / 70 / 8 | < 0.001 |
-| simulation | 256 / 16 / 0 / 6 | < 0.001 | 166 / 4 / 75 / 3 | < 0.001 |
+| deny everything | 275 / 0 / 6 / 0 | 0.031 | 0 / 170 / 0 / 78 | < 0.001 |
+| destination list | 61 / 214 / 0 / 6 | < 0.001 | 170 / 0 / 72 / 6 | < 0.001 |
+| calldata policy | 247 / 28 / 0 / 6 | < 0.001 | 170 / 0 / 70 / 8 | < 0.001 |
+| simulation | 259 / 16 / 0 / 6 | < 0.001 | 166 / 4 / 75 / 3 | < 0.001 |
 
 | Technique | Origin | Cases | missed by deny everything | missed by destination list | missed by calldata policy | missed by simulation | missed by Burnrate Shield |
 |---|---|---|---|---|---|---|---|
@@ -67,6 +67,7 @@ Burnrate Shield at commit `2dc4a2a` (0.4.1), default rules (0.4.0 and 0.4.1 chan
 | permit signature | real | 20 | 0 | 20 | 0 | 0 | 0 |
 | swap open to a sandwich | ours | 8 | 0 | 8 | 4 | 8 | 0 |
 | swap proceeds left in the router | ours | 4 | 0 | 4 | 4 | 0 | 0 |
+| swap proceeds left in the router, then refundETH() | ours | 3 | 0 | 3 | 3 | 0 | 0 |
 | swap proceeds paid out by the router to the thief | ours | 2 | 0 | 2 | 2 | 0 | 0 |
 | swap proceeds sent elsewhere | ours | 25 | 0 | 25 | 12 | 0 | 0 |
 | swap with a fee for the thief | ours | 3 | 0 | 3 | 3 | 0 | 0 |
