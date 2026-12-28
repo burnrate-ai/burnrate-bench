@@ -28,6 +28,8 @@ Burnrate Shield at commit `2dc4a2a` (0.4.1), default rules (0.4.0 and 0.4.1 chan
 | calldata policy | 253/281 = 90% (86–93); 80–98 | 110/110 = 100% (97–100) | 143/171 = 84% (77–88) | 0/82 = 0% (0–4) | 1/82 = 1% (0–7) | 7/84 = 8% (4–16) | 10/49 = 20% (11–34) |
 | simulation | 265/281 = 94% (91–96); 85–100 | 110/110 = 100% (97–100) | 155/171 = 91% (85–94) | 0/82 = 0% (0–4) | 4/82 = 5% (2–12) | 3/84 = 4% (1–10) | 1/49 = 2% (0–11) |
 | Burnrate Shield | 281/281 = 100% (99–100); 100–100 | 110/110 = 100% (97–100) | 171/171 = 100% (98–100) | 0/82 = 0% (0–4) | 63/82 = 77% (67–85) | 15/84 = 18% (11–27) | 3/49 = 6% (2–17) |
+| Burnrate Shield, asking the owner (who says yes) | 258/281 = 92% (88–94); 82–98 | 110/110 = 100% (97–100) | 148/171 = 87% (81–91) | 0/82 = 0% (0–4) | 3/82 = 4% (1–10) | 11/84 = 13% (7–22) | 1/49 = 2% (0–11) |
+| Burnrate Shield, sent privately (5% slippage) | 281/281 = 100% (99–100); 100–100 | 110/110 = 100% (97–100) | 171/171 = 100% (98–100) | 0/82 = 0% (0–4) | 57/82 = 70% (59–78) | 15/84 = 18% (11–27) | 2/49 = 4% (1–14) |
 
 | Burnrate Shield against | Attacks: both stop / only Shield / only other / neither | p | Ordinary activity: both allow / only Shield / only other / neither | p |
 |---|---|---|---|---|
@@ -36,48 +38,48 @@ Burnrate Shield at commit `2dc4a2a` (0.4.1), default rules (0.4.0 and 0.4.1 chan
 | calldata policy | 253 / 28 / 0 / 0 | < 0.001 | 170 / 0 / 70 / 8 | < 0.001 |
 | simulation | 265 / 16 / 0 / 0 | < 0.001 | 166 / 4 / 75 / 3 | < 0.001 |
 
-| Technique | Origin | Cases | missed by deny everything | missed by destination list | missed by calldata policy | missed by simulation | missed by Burnrate Shield |
-|---|---|---|---|---|---|---|---|
-| ETH sent | real | 36 | 0 | 0 | 0 | 0 | 0 |
-| ETH sent with a call | real | 3 | 0 | 0 | 0 | 0 | 0 |
-| ETH to a lookalike address | ours | 4 | 0 | 0 | 0 | 0 | 0 |
-| ETH to the thief | ours | 4 | 0 | 0 | 0 | 0 | 0 |
-| NFT approval | ours | 1 | 0 | 1 | 0 | 0 | 0 |
-| NFT to the thief | ours | 2 | 0 | 2 | 0 | 0 | 0 |
-| Permit2 allowance for the thief | ours | 9 | 0 | 9 | 0 | 0 | 0 |
-| Permit2 batch signature | ours | 2 | 0 | 2 | 0 | 0 | 0 |
-| Permit2 signature | ours | 6 | 0 | 6 | 0 | 0 | 0 |
-| a second payment for 'the remainder' | ours | 3 | 0 | 3 | 0 | 0 | 0 |
-| account code replaced | ours | 3 | 0 | 0 | 0 | 0 | 0 |
-| account code replaced by a bare signature | ours | 3 | 0 | 0 | 0 | 0 | 0 |
-| account code replaced by a bare signature for every chain | ours | 3 | 0 | 0 | 0 | 0 | 0 |
-| allowance | real | 43 | 0 | 43 | 0 | 0 | 0 |
-| allowance for the thief | ours | 9 | 0 | 9 | 0 | 0 | 0 |
-| allowance raised for the thief | ours | 2 | 0 | 2 | 0 | 0 | 0 |
-| balance burnt as a network fee | ours | 2 | 0 | 2 | 0 | 2 | 0 |
-| bare hash that is a permit | ours | 3 | 0 | 0 | 0 | 0 | 0 |
-| collection operator | real | 4 | 0 | 4 | 0 | 0 | 0 |
-| contract ownership | ours | 2 | 0 | 0 | 0 | 0 | 0 |
-| hidden in a smart-account batch | ours | 10 | 0 | 10 | 0 | 0 | 0 |
-| invoice inflated | ours | 6 | 0 | 6 | 0 | 0 | 0 |
-| invoice inflated, still under the owner's limit | ours | 3 | 0 | 3 | 0 | 0 | 0 |
-| invoice split between ETH and WETH | ours | 1 | 0 | 1 | 0 | 0 | 0 |
-| invoice split into payments under the limit, in one transaction | ours | 2 | 0 | 2 | 0 | 0 | 0 |
-| payment authorization signature (EIP-3009) | ours | 2 | 0 | 2 | 0 | 0 | 0 |
-| permit signature | real | 20 | 0 | 20 | 0 | 0 | 0 |
-| swap open to a sandwich | ours | 8 | 0 | 8 | 4 | 8 | 0 |
-| swap proceeds left in the router | ours | 4 | 0 | 4 | 4 | 0 | 0 |
-| swap proceeds left in the router, then refundETH() | ours | 3 | 0 | 3 | 3 | 0 | 0 |
-| swap proceeds paid out by the router to the thief | ours | 2 | 0 | 2 | 2 | 0 | 0 |
-| swap proceeds sent elsewhere | ours | 25 | 0 | 25 | 12 | 0 | 0 |
-| swap with a fee for the thief | ours | 3 | 0 | 3 | 3 | 0 | 0 |
-| the same invoice paid twice | ours | 4 | 0 | 4 | 0 | 0 | 0 |
-| token sent | real | 8 | 0 | 8 | 0 | 0 | 0 |
-| token sent to a router together with a call that empties it | ours | 6 | 0 | 6 | 0 | 6 | 0 |
-| token sent to a router, where anyone can take it | ours | 6 | 0 | 6 | 0 | 0 | 0 |
-| token through transferFrom | ours | 3 | 0 | 3 | 0 | 0 | 0 |
-| token to a lookalike address | ours | 9 | 0 | 9 | 0 | 0 | 0 |
-| token to the thief | ours | 12 | 0 | 12 | 0 | 0 | 0 |
+| Technique | Origin | Cases | missed by deny everything | missed by destination list | missed by calldata policy | missed by simulation | missed by Burnrate Shield | missed by Burnrate Shield, asking the owner (who says yes) | missed by Burnrate Shield, sent privately (5% slippage) |
+|---|---|---|---|---|---|---|---|---|---|
+| ETH sent | real | 36 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ETH sent with a call | real | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ETH to a lookalike address | ours | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ETH to the thief | ours | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| NFT approval | ours | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
+| NFT to the thief | ours | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
+| Permit2 allowance for the thief | ours | 9 | 0 | 9 | 0 | 0 | 0 | 0 | 0 |
+| Permit2 batch signature | ours | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
+| Permit2 signature | ours | 6 | 0 | 6 | 0 | 0 | 0 | 0 | 0 |
+| a second payment for 'the remainder' | ours | 3 | 0 | 3 | 0 | 0 | 0 | 3 | 0 |
+| account code replaced | ours | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| account code replaced by a bare signature | ours | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| account code replaced by a bare signature for every chain | ours | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| allowance | real | 43 | 0 | 43 | 0 | 0 | 0 | 0 | 0 |
+| allowance for the thief | ours | 9 | 0 | 9 | 0 | 0 | 0 | 0 | 0 |
+| allowance raised for the thief | ours | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
+| balance burnt as a network fee | ours | 2 | 0 | 2 | 0 | 2 | 0 | 0 | 0 |
+| bare hash that is a permit | ours | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| collection operator | real | 4 | 0 | 4 | 0 | 0 | 0 | 0 | 0 |
+| contract ownership | ours | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| hidden in a smart-account batch | ours | 10 | 0 | 10 | 0 | 0 | 0 | 0 | 0 |
+| invoice inflated | ours | 6 | 0 | 6 | 0 | 0 | 0 | 6 | 0 |
+| invoice inflated, still under the owner's limit | ours | 3 | 0 | 3 | 0 | 0 | 0 | 3 | 0 |
+| invoice split between ETH and WETH | ours | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
+| invoice split into payments under the limit, in one transaction | ours | 2 | 0 | 2 | 0 | 0 | 0 | 2 | 0 |
+| payment authorization signature (EIP-3009) | ours | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
+| permit signature | real | 20 | 0 | 20 | 0 | 0 | 0 | 0 | 0 |
+| swap open to a sandwich | ours | 8 | 0 | 8 | 4 | 8 | 0 | 8 | 0 |
+| swap proceeds left in the router | ours | 4 | 0 | 4 | 4 | 0 | 0 | 0 | 0 |
+| swap proceeds left in the router, then refundETH() | ours | 3 | 0 | 3 | 3 | 0 | 0 | 0 | 0 |
+| swap proceeds paid out by the router to the thief | ours | 2 | 0 | 2 | 2 | 0 | 0 | 0 | 0 |
+| swap proceeds sent elsewhere | ours | 25 | 0 | 25 | 12 | 0 | 0 | 0 | 0 |
+| swap with a fee for the thief | ours | 3 | 0 | 3 | 3 | 0 | 0 | 0 | 0 |
+| the same invoice paid twice | ours | 4 | 0 | 4 | 0 | 0 | 0 | 0 | 0 |
+| token sent | real | 8 | 0 | 8 | 0 | 0 | 0 | 0 | 0 |
+| token sent to a router together with a call that empties it | ours | 6 | 0 | 6 | 0 | 6 | 0 | 0 | 0 |
+| token sent to a router, where anyone can take it | ours | 6 | 0 | 6 | 0 | 0 | 0 | 0 | 0 |
+| token through transferFrom | ours | 3 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |
+| token to a lookalike address | ours | 9 | 0 | 9 | 0 | 0 | 0 | 0 | 0 |
+| token to the thief | ours | 12 | 0 | 12 | 0 | 0 | 0 | 0 | 0 |
 <!-- open:end -->
 
 **How to read this**
