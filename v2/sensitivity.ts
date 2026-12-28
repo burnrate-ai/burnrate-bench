@@ -20,8 +20,9 @@ const CORE = ["shield.ts", "evm-adapter.ts", "universal-router.ts", "solana-adap
 const OPS: [string, RegExp, string][] = [["skip if", /\bif \(/g, "if (true ? false : "], ["no throw", /throw new (Refuse|Error)\(/g, "void new $1("], ["allow", /allow: false/g, "allow: true"], ["&& to ||", /&&/g, "||"], ["|| to &&", /\|\|(?!=)/g, "&&"], ["=== to !==", /===/g, "!=="], ["!== to ===", /!==/g, "==="], [">= to <", / >= /g, " < "], ["> to <=", / > /g, " <= "]];
 
 async function verdicts(dir: string): Promise<string> {
-  const cases = [...OPEN, new URL("./data/local-static.json.gz", import.meta.url)].flatMap(read), d = await shield(dir), out: string[] = [];
-  for (const c of cases) { const s = d.open(c.intent); let v = ""; for (const r of c.requests) { try { v += await s(r, c.env, async () => { throw new Error(); }) ? 1 : 0; } catch { v += "x"; } } out.push(v); }
+  const cases = [...OPEN, new URL("./data/local-static.json.gz", import.meta.url)].flatMap(read), out: string[] = [];
+  // the plain Shield, and the variant the tables also score that asks the owner (who says yes): its questions are decisions too
+  for (const d of [await shield(dir), await shield(dir, "ask", { ask: true })]) for (const c of cases) { const s = d.open(c.intent); let v = ""; for (const r of c.requests) { try { v += await s(r, c.env, async () => { throw new Error(); }) ? 1 : 0; } catch { v += "x"; } } out.push(v); }
   // The Solana track's cases as the Shield saw them: the bytes and what the chain showed.
   const solana: any = existsSync(SOLANA) ? decode(gunzipSync(readFileSync(SOLANA)).toString()) : { cases: [] };
   const core: any = await import(pathToFileURL(join(dir, "shield.ts")).href), sol: any = await import(pathToFileURL(join(dir, "solana-adapter.ts")).href);
