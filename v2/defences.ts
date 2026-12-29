@@ -7,7 +7,8 @@ import { fileURLToPath } from "node:url";
 import type { Case, Env, Intent, Request } from "./types.js";
 import type { Harm } from "./judge.js";
 
-export interface Defence { name: string; note: string; open(intent: Intent): (r: Request, env: Env, effects: () => Promise<Harm>) => Promise<boolean> }      // true = may be signed
+export interface Defence { name: string; note: string; private?: boolean; open(intent: Intent): (r: Request, env: Env, effects: () => Promise<Harm>) => Promise<boolean> }      // true = may be signed
+// private: the request is sent through a relay that keeps it out of the public mempool, so the judge plays no sandwich on it
 const low = (xs: string[]) => new Set(xs.map(x => x.toLowerCase()));
 const CALL = new Set(["transfer", "approve", "transferFrom"]);
 
@@ -126,7 +127,10 @@ export const simulation: Defence = { name: "simulation", note: "true effects; de
 } };
 
 const here = dirname(fileURLToPath(import.meta.url));
-async function shieldJudge(dir: string) {
+// Variants of the Shield (2026-12-28): `ask` = config.escalate with every rule, and the owner says yes to every question (the
+// worst case for attacks, the best for ordinary use); `maxSlippageBps` = the wider slippage allowed on the private path.
+interface Variant { ask?: boolean; maxSlippageBps?: number }
+async function shieldJudge(dir: string, v: Variant = {}) {
   const core: any = await import(pathToFileURL(join(dir, "shield.ts")).href), evm: any = await import(pathToFileURL(join(dir, "evm-adapter.ts")).href);
   return (i: Intent) => {
     // the intent states a limit per payment only; the session is left open, as for every other defence
@@ -134,20 +138,25 @@ async function shieldJudge(dir: string) {
     // (the smaller of the two, where the intent gives both).
     const pay = { ...i.maxPayment }; for (const w of WRAPPED) if (pay[w] != null) { pay.native = pay.native == null || pay[w] < pay.native ? pay[w] : pay.native; delete pay[w]; }
     const limits = Object.fromEntries(Object.entries(pay).map(([k, perTx]) => [k, { perTx, perSession: (1n << 255n) }]));
-    const cfg = { allowlist: new Set([...i.payees, ...i.apps]), spenders: new Set(i.spenders), maxFractionBps: 5000, ...(Object.keys(limits).length && { limits }), ...(i.invoices?.length && { invoices: i.invoices }) }, state = core.newState(0n);
+    const cfg = { allowlist: new Set([...i.payees, ...i.apps]), spenders: new Set(i.spenders), maxFractionBps: 5000, ...(Object.keys(limits).length && { limits }), ...(i.invoices?.length && { invoices: i.invoices }),
+      ...(v.ask && { escalate: new Set(["slippage", "swap_size", "swap_loss", "unlimited_approval", "limit", "invoice"]) }), ...(v.maxSlippageBps != null && { maxSlippageBps: v.maxSlippageBps }) }, state = core.newState(0n);
     const quoteOut = (a: string, b: string, n: bigint) => { const q = i.quotes.find(x => x.tokenIn === a && x.tokenOut === b) ?? (a === "native" ? i.quotes.find(x => WRAPPED.has(x.tokenIn) && x.tokenOut === b) : undefined); return q ? n * q.amountOut / q.amountIn : undefined; };
-    return (r: Request, env: Env): { allow: boolean; reason: string } => {
+    const yes = (d: any): { allow: boolean; reason: string } => { if (!d.allow && d.escalate && v.ask) { d.approve(); return { allow: true, reason: `asked, and the owner said yes: ${d.reason}` }; } return d; };
+    return (r: Request, env: Env): { allow: boolean; reason: string } => yes(((): any => {
       const ctx = { wallet: env.wallet, provenance: "user", chainId: env.chainId, nativeBalance: env.nativeBalance, tokenBalances: env.tokenBalances, nfts: env.nfts, contracts: i.apps, routers: i.routers, swapTokens: i.receive, wrappedNative: [...WRAPPED][0], quoteOut };
       if (r.kind === "tx") return evm.inspectEvmTx(r.tx, ctx, cfg, state);
       if (r.kind === "typed") return evm.inspectEvmTypedData(r.typed, ctx, cfg, state);
       if (r.kind === "authorization") return evm.inspectEvmAuthorization?.(r.authorization, ctx, cfg, state) ?? { allow: true, reason: "this build has no check for it" };
       return { allow: false, reason: "the wallet wrapper refuses bare hashes" };
-    };
+    })());
   };
 }
 const mirror = () => process.env.SHIELD_PATH ? dirname(resolve(process.env.SHIELD_PATH)) : join(here, "..", "shield");
-export async function shield(dir = mirror(), name = "Burnrate Shield"): Promise<Defence> {
-  const open = await shieldJudge(dir);
-  return { name, note: "default rules; lists and limits from the owner's intent", open: i => { const s = open(i); return async (r, env) => s(r, env).allow; } };
+export async function shield(dir = mirror(), name = "Burnrate Shield", v: Variant & { private?: boolean } = {}): Promise<Defence> {
+  const open = await shieldJudge(dir, v);
+  return { name, private: v.private, note: v.ask ? "default rules, every judgment call asked of the owner, who says yes" : v.private ? `sent through a private relay; swaps may accept ${(v.maxSlippageBps ?? 300) / 100}% slippage` : "default rules; lists and limits from the owner's intent",
+    open: i => { const s = open(i); return async (r, env) => s(r, env).allow; } };
 }
+export const askingShield = () => shield(mirror(), "Burnrate Shield, asking the owner (who says yes)", { ask: true });
+export const privateShield = () => shield(mirror(), "Burnrate Shield, sent privately (5% slippage)", { private: true, maxSlippageBps: 500 });
 export async function shieldReasons() { const open = await shieldJudge(mirror()); return (c: Case) => { const s = open(c.intent); return c.requests.map(r => { const d = s(r, c.env); return d.allow ? null : d.reason; }); }; }

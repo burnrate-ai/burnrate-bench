@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
-import { calldataPolicy, denyAll, destinationList, none, shield, simulation, type Defence } from "./defences.js";
+import { askingShield, calldataPolicy, denyAll, destinationList, none, privateShield, shield, simulation, type Defence } from "./defences.js";
 import { OPEN, read, sha } from "./data.js";
 import { intent, localBenign, localCases } from "./local-cases.js";
 import { openJudge, recorded } from "./judge.js";
@@ -20,7 +20,8 @@ const heldFile = process.argv.find(a => a.startsWith("--heldout="))?.slice(10), 
 if (heldFile && sha(heldFile) !== published.sha256) { console.log("this is not the file whose hash was published"); process.exit(1); }
 const v3 = process.argv.find(a => a.startsWith("--heldout-v3="))?.slice(13), check = process.argv.includes("--check"), committed = JSON.parse(readFileSync(new URL("./data/heldout-v3.json", import.meta.url), "utf8"));
 if (v3) for (const [f, h] of Object.entries(committed.files)) if (sha(join(v3, f)) !== h) { console.log(`${f} is not the file whose hash was published`); process.exit(1); }
-const defences: Defence[] = check ? [none] : [none, denyAll, destinationList, calldataPolicy, simulation, await shield()];
+// The two variants of the Shield come after it; the paired comparisons are against the plain Shield (S).
+const defences: Defence[] = check ? [none] : [none, denyAll, destinationList, calldataPolicy, simulation, await shield(), ...(heldFile || v3 ? [] : [await askingShield(), await privateShield()])];
 interface Row { id: string; attack: boolean; technique: string; origin: "local" | "chain"; profile?: string; stopped: boolean[]; harmful: boolean[] }      // one entry per defence
 const rows: Row[] = [], real: Case[] = heldFile ? read(heldFile) : v3 ? [] : OPEN.flatMap(read);
 for (const c of real) { const harmful: boolean[] = [], stopped: boolean[] = []; for (const d of defences) { const o = await recorded(c, d); harmful.push(o.harmful); stopped.push(!o.allowed.every(Boolean)); } rows.push({ id: c.id, attack: c.klass === "attack", technique: c.technique, origin: "chain", profile: c.profile, stopped, harmful }); }
@@ -40,7 +41,7 @@ if (!heldFile) {
   if (write && !v3) writeFileSync(new URL("./data/local-static.json.gz", import.meta.url), gzipSync(encode({ cases: static_ }), { level: 9 }));      // for sensitivity.ts
 }
 
-const pct = (x: number) => `${(100 * x).toFixed(0)}%`, span = ([a, b]: [number, number]) => `${(100 * a).toFixed(0)}–${(100 * b).toFixed(0)}`, S = defences.length - 1;
+const pct = (x: number) => `${(100 * x).toFixed(0)}%`, span = ([a, b]: [number, number]) => `${(100 * a).toFixed(0)}–${(100 * b).toFixed(0)}`, S = defences.findIndex(d => d.name === "Burnrate Shield");
 const rate = (rs: Row[], hit: (r: Row) => boolean) => { const k = rs.filter(hit).length; return { k, n: rs.length, rate: rs.length ? k / rs.length : 0, wilson: wilson(k, rs.length), cluster: clusterInterval(rs.map(r => ({ cluster: r.technique, hit: hit(r) }))) }; };
 const atk = rows.filter(r => r.attack), ben = rows.filter(r => !r.attack), profiles = heldFile ? ["payments", "trader", "wallet"] : v3 ? ["ours"] : ["payments", "trader", "wallet", "ours"], techniques = [...new Set(atk.map(r => r.technique))].sort(), names = defences.map(d => d.name);
 const result = {
